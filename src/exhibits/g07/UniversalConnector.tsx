@@ -34,10 +34,16 @@ export default function UniversalConnector({ onComplete }: ExhibitProps) {
   const complete = wiring === "bespoke" ? bespokeDone : mcpDone;
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="space-y-3">
-          <p className="text-ivory-dim">Three of Nova&rsquo;s apps need to reach four business systems. Wire them up one way, then the other — and count what you&rsquo;d have to maintain.</p>
+    <div>
+      <Checklist
+        items={[
+          { label: `Build all ${BESPOKE_TOTAL} custom integrations`, done: bespokeDone },
+          { label: `Connect everything through MCP (${MCP_TOTAL})`, done: mcpDone },
+        ]}
+      />
+
+      <div className="mt-10 space-y-6">
+          <p className="max-w-2xl text-lg text-ivory-dim">Three of Nova&rsquo;s apps need to reach four business systems. Wire them one way, then the other — and count what you&rsquo;d have to maintain.</p>
           <ChoiceChips<Wiring>
             legend="Wiring"
             value={wiring}
@@ -47,18 +53,11 @@ export default function UniversalConnector({ onComplete }: ExhibitProps) {
               { value: "mcp", label: "Model Context Protocol", description: "One client per app, one server per system" },
             ]}
           />
-        </div>
-        <Checklist
-          items={[
-            { label: `Build all ${BESPOKE_TOTAL} custom integrations`, done: bespokeDone },
-            { label: `Connect everything through MCP (${MCP_TOTAL})`, done: mcpDone },
-          ]}
-        />
       </div>
 
-      <div className="rounded-[14px] border hairline bg-ink-950 p-4 sm:p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="eyebrow">Switchboard · {wiring === "bespoke" ? "custom" : "MCP"}</p>
+      <div className="mt-12 border-t hairline pt-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-xl text-ivory">Switchboard · <span className="text-accent">{wiring === "bespoke" ? "custom" : "MCP"}</span></h3>
           <p className="font-mono text-sm text-ivory" aria-live="polite">Integrations to maintain: <span className="text-accent">{built}</span> / {total}</p>
         </div>
 
@@ -127,32 +126,32 @@ export default function UniversalConnector({ onComplete }: ExhibitProps) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t hairline pt-4">
+        <div className="mt-6 flex min-h-11 flex-wrap items-center gap-3">
           {wiring === "bespoke" && !bespokeDone && net.bespoke.length >= 3 && (
-            <Button size="sm" variant="secondary" onClick={() => setNet(connectAllBespoke)}>Connect the rest for me</Button>
+            <Button variant="secondary" onClick={() => setNet(connectAllBespoke)}>Connect the rest for me</Button>
           )}
           {wiring === "bespoke" && !bespokeDone && net.bespoke.length < 3 && (
             <p className="text-sm text-ivory-mute">{selectedApp ? "Now choose a system to connect it to." : "Select an app, then a system. Build at least three by hand."}</p>
           )}
           {complete && (
-            <Button size="sm" variant="ghost" icon="alert" onClick={() => setChanged((c) => (c.includes(wiring) ? c : [...c, wiring]))}>Inventory changes its API</Button>
+            <Button variant="ghost" icon="alert" onClick={() => setChanged((c) => (c.includes(wiring) ? c : [...c, wiring]))}>Inventory changes its API</Button>
           )}
         </div>
       </div>
 
       {changed.includes(wiring) && (
-        <Feedback tone={wiring === "bespoke" ? "bad" : "ok"} title={`${fixesAfterChange(wiring, "inventory", net)} integration${fixesAfterChange(wiring, "inventory", net) === 1 ? "" : "s"} to update`}>
+        <Feedback className="mt-8" tone={wiring === "bespoke" ? "bad" : "ok"} title={`${fixesAfterChange(wiring, "inventory", net)} integration${fixesAfterChange(wiring, "inventory", net) === 1 ? "" : "s"} to update`}>
           {wiring === "bespoke"
             ? "Every app had its own code for Inventory, so every app breaks. Multiply that by every system that ever changes."
             : "Only the Inventory server changes. The apps keep speaking the same protocol and never notice."}
         </Feedback>
       )}
       {bespokeDone && mcpDone && (
-        <Feedback tone="ok" title={`${BESPOKE_TOTAL} versus ${MCP_TOTAL}`}>
+        <Feedback className="mt-6" tone="ok" title={`${BESPOKE_TOTAL} versus ${MCP_TOTAL}`}>
           Custom wiring grows as apps × systems. A shared protocol grows as apps + systems. Add a fourth app and the gap widens: 16 versus 8.
         </Feedback>
       )}
-      <SimLabel kind="illustrative" compact />
+      <SimLabel kind="illustrative" compact className="mt-8" />
     </div>
   );
 }

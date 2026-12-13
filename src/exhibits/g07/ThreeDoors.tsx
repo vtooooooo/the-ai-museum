@@ -34,13 +34,12 @@ export default function ThreeDoors({ onComplete }: ExhibitProps) {
   const wrong = checked ? SCENARIOS.filter((s) => assignment[s.id] !== s.door) : [];
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="space-y-2">
-          <p className="text-ivory-dim">An MCP server can offer three kinds of things. The question is always: <span className="text-ivory">who decides when it&rsquo;s used?</span> Send each request through the right door.</p>
-          <SimLabel kind="course" compact />
-        </div>
-        <Checklist items={[{ label: "Place all eight requests", done: judged.allPlaced }, { label: "Every request through the right door", done: ok }]} />
+    <div>
+      <Checklist items={[{ label: "Place all eight requests", done: judged.allPlaced }, { label: "Every request through the right door", done: ok }]} />
+
+      <div className="mb-8 mt-10 flex flex-wrap items-baseline justify-between gap-3">
+        <p className="max-w-2xl text-lg text-ivory-dim">The question is always: <span className="text-ivory">who decides when it&rsquo;s used?</span> Send each request through the right door.</p>
+        <SimLabel kind="course" compact />
       </div>
 
       <SortBoard
@@ -56,9 +55,9 @@ export default function ThreeDoors({ onComplete }: ExhibitProps) {
         verdicts={verdicts}
       />
 
-      <Button variant="secondary" disabled={!judged.allPlaced} onClick={() => setChecked(true)}>Open the doors</Button>
+      <Button className="mt-8" variant="primary" disabled={!judged.allPlaced} onClick={() => setChecked(true)}>Open the doors</Button>
       {checked && (
-        <Feedback tone={ok ? "ok" : "bad"} title={ok ? "Every request through the right door" : `${judged.correctCount} of ${SCENARIOS.length} correct`}>
+        <Feedback className="mt-6" tone={ok ? "ok" : "bad"} title={ok ? "Every request through the right door" : `${judged.correctCount} of ${SCENARIOS.length} correct`}>
           {ok ? "Tools: the model decides. Resources: the app decides. Prompts: the user decides." : wrong.map((s) => s.why).join(" ")}
         </Feedback>
       )}
