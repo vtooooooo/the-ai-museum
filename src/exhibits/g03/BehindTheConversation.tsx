@@ -96,12 +96,19 @@ export default function BehindTheConversation({ onComplete }: ExhibitProps) {
   const outcomeLabel: Record<Observed, string> = { success: "Complete answer", error: "Rejected request", truncated: "Truncated answer" };
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div>
+      <Checklist
+        items={[
+          { label: "Get a complete answer", done: seen.includes("success") },
+          { label: "See a request fail or get cut short", done: seen.includes("error") || seen.includes("truncated") },
+        ]}
+      />
+
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {/* Assembler */}
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-display text-2xl text-ivory">Assemble the request</h3>
+        <section aria-labelledby="btc-assemble" className="space-y-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 id="btc-assemble" className="font-display text-2xl text-ivory">Assemble the request</h2>
             <SimLabel kind="course" compact />
           </div>
           <ChoiceChips<ModelSlot>
@@ -145,26 +152,26 @@ export default function BehindTheConversation({ onComplete }: ExhibitProps) {
           <Button variant="primary" icon="play" disabled={sending} onClick={send}>
             Send request
           </Button>
-        </div>
+        </section>
 
         {/* Preview */}
         <div className="space-y-4">
           <CodeBlock label="POST /v1/messages · request body (illustrative shape)" code={JSON.stringify(buildRequest(slots), null, 2)} />
-          <details className="text-xs text-ivory-mute">
-            <summary className="cursor-pointer">What the text slots contain</summary>
-            <p className="mt-2"><strong className="text-ivory-dim">system:</strong> {SYSTEM_TEXT}</p>
+          <details className="text-sm text-ivory-mute">
+            <summary className="min-h-11 cursor-pointer py-2 hover:text-ivory">What the text slots contain</summary>
+            <p className="mt-1"><strong className="text-ivory-dim">system:</strong> {SYSTEM_TEXT}</p>
             <p className="mt-1"><strong className="text-ivory-dim">message:</strong> {MESSAGE_TEXT}</p>
           </details>
         </div>
       </div>
 
-      <Blueprint label="Lifecycle">
+      <Blueprint label="Lifecycle" className="mt-14">
         <Pipeline phase={phase} failed={failedEarly} />
-        <div aria-live="polite" className="mt-4">
+        <div aria-live="polite" className="mx-auto mt-6 max-w-3xl">
           {sending && <p className="text-sm text-ivory-dim">Travelling: {STAGES[Math.min(phase, 3)]}…</p>}
           {shown && result && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="animate-rise space-y-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <StatusPill tone={result.ok ? (result.stopReason === "end_turn" ? "ok" : "warn") : "bad"}>HTTP {result.status}</StatusPill>
                 {result.ok && <span className="font-mono text-xs text-ivory-dim">stop_reason: &quot;{result.stopReason}&quot;</span>}
                 {result.ok && (
@@ -176,12 +183,12 @@ export default function BehindTheConversation({ onComplete }: ExhibitProps) {
                 <SimLabel kind="simulation" compact />
               </div>
               {result.ok ? (
-                <p className={cn("rounded-[10px] border bg-ink-900 p-4 text-ivory", result.stopReason === "max_tokens" ? "border-warn/50" : "border-line")}>
+                <p className={cn("border-l-2 pl-5 text-lg text-ivory", result.stopReason === "max_tokens" ? "border-warn/70" : "border-accent/60")}>
                   {result.text}
                   {result.stopReason === "max_tokens" && <span className="text-warn"> ▍</span>}
                 </p>
               ) : (
-                <p className="rounded-[10px] border border-bad/50 bg-ink-900 p-4 font-mono text-sm text-bad">error: {result.error}</p>
+                <p className="border-l-2 border-bad/70 pl-5 font-mono text-sm text-bad">error: {result.error}</p>
               )}
               <Feedback
                 tone={!result.ok ? "bad" : result.stopReason === "max_tokens" ? "warn" : "ok"}
@@ -197,30 +204,22 @@ export default function BehindTheConversation({ onComplete }: ExhibitProps) {
               </Feedback>
             </div>
           )}
-          {phase < 0 && <p className="text-sm text-ivory-mute">Nothing sent yet.</p>}
+          {phase < 0 && <p className="text-center text-sm text-ivory-mute">Nothing sent yet.</p>}
         </div>
       </Blueprint>
 
-      <div className="grid gap-4 md:grid-cols-[17rem_minmax(0,1fr)]">
-        <Checklist
-          items={[
-            { label: "Get a complete answer", done: seen.includes("success") },
-            { label: "See a request fail or get cut short", done: seen.includes("error") || seen.includes("truncated") },
-          ]}
-        />
-        {seen.length > 0 && (
-          <div>
-            <p className="eyebrow mb-2">Observed so far</p>
-            <ul className="flex flex-wrap gap-2">
-              {seen.map((o) => (
-                <li key={o}>
-                  <StatusPill tone={o === "success" ? "ok" : o === "truncated" ? "warn" : "bad"}>{outcomeLabel[o]}</StatusPill>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      {seen.length > 0 && (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <p className="eyebrow">Observed so far</p>
+          <ul className="flex flex-wrap gap-2">
+            {seen.map((o) => (
+              <li key={o}>
+                <StatusPill tone={o === "success" ? "ok" : o === "truncated" ? "warn" : "bad"}>{outcomeLabel[o]}</StatusPill>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

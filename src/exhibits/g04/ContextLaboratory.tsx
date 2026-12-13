@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checklist } from "@/components/ui/Checklist";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
-import { Feedback, StatusPill } from "@/components/ui/Feedback";
+import { Feedback } from "@/components/ui/Feedback";
 import { Meter } from "@/components/ui/Meter";
 import { SimLabel } from "@/components/ui/SimLabel";
 import { Toggle } from "@/components/ui/Toggle";
@@ -56,60 +56,72 @@ export default function ContextLaboratory({ onComplete }: ExhibitProps) {
   }
 
   return (
-    <div className="space-y-8">
-      <ChoiceChips<MissionId>
-        legend="Mission"
-        value={mission}
-        onChange={(v) => {
-          setMission(v);
-          setRuns({});
-        }}
-        options={(Object.keys(MISSIONS) as MissionId[]).map((id) => ({
-          value: id,
-          label: (
-            <span className="inline-flex items-center gap-2">
-              {MISSIONS[id].name}
-              {solved.includes(id) && <span className="text-ok">✓</span>}
-            </span>
-          ),
-        }))}
+    <div>
+      <Checklist
+        items={[
+          { label: "Solve the hard question", done: solved.includes("manual") },
+          { label: "Solve the repeated question", done: solved.includes("faq") },
+        ]}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-5">
-          <div className="rounded-[14px] border border-accent/30 bg-[radial-gradient(70%_80%_at_0%_0%,var(--accent-soft),transparent)] p-5">
+      <div className="mt-10 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <ChoiceChips<MissionId>
+          legend="Mission"
+          value={mission}
+          onChange={(v) => {
+            setMission(v);
+            setRuns({});
+          }}
+          options={(Object.keys(MISSIONS) as MissionId[]).map((id) => ({
+            value: id,
+            label: (
+              <span className="inline-flex items-center gap-2">
+                {MISSIONS[id].name}
+                {solved.includes(id) && <span className="text-ok">✓</span>}
+              </span>
+            ),
+          }))}
+        />
+        {solved.length === 1 && <p className="pb-2.5 text-sm text-accent">Now switch mission — do the same settings still work?</p>}
+      </div>
+
+      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="space-y-8">
+          <div className="border-l-2 border-accent pl-5">
             <p className="eyebrow">Mission brief</p>
-            <p className="mt-2 font-display text-xl leading-snug text-ivory">{m.brief}</p>
-            <ul className="mt-3 flex flex-wrap gap-2 text-xs">
+            <p className="mt-2 font-display text-xl leading-snug text-ivory sm:text-2xl">{m.brief}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-ivory-dim">
               {m.targets.map((t) => (
-                <li key={t.metric} className="rounded-full border border-line px-2.5 py-1 font-mono text-ivory-dim">
+                <li key={t.metric}>
                   {METRIC[t.metric]} {t.op === ">=" ? "≥" : "≤"} {t.value}
                 </li>
               ))}
             </ul>
           </div>
-          <ChoiceChips<Thinking>
-            legend="Extended thinking"
-            value={s.thinking}
-            onChange={(v) => set({ thinking: v })}
-            options={[
-              { value: "none", label: "Off" },
-              { value: "low", label: "Low" },
-              { value: "medium", label: "Medium" },
-              { value: "high", label: "High" },
-            ]}
-          />
-          <p className="-mt-3 text-xs text-ivory-mute">{EFFECT_NOTES.thinking}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div>
+            <ChoiceChips<Thinking>
+              legend="Extended thinking"
+              value={s.thinking}
+              onChange={(v) => set({ thinking: v })}
+              options={[
+                { value: "none", label: "Off" },
+                { value: "low", label: "Low" },
+                { value: "medium", label: "Medium" },
+                { value: "high", label: "High" },
+              ]}
+            />
+            <p className="mt-2 text-sm text-ivory-mute">{EFFECT_NOTES.thinking}</p>
+          </div>
+          <div className="grid gap-x-4 sm:grid-cols-2">
             {TOGGLES.map((k) => (
               <Toggle key={k} label={TOGGLE_NAME[k]} description={EFFECT_NOTES[k]} checked={s[k]} onChange={(v) => set({ [k]: v })} />
             ))}
           </div>
         </div>
 
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-display text-2xl text-ivory">Instruments</h3>
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="font-display text-2xl text-ivory">Instruments</h2>
             <SimLabel kind="illustrative" compact />
           </div>
           {(Object.keys(METRIC) as Array<keyof Scores>).map((k) => {
@@ -147,17 +159,6 @@ export default function ContextLaboratory({ onComplete }: ExhibitProps) {
             </Feedback>
           )}
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-4">
-        <Checklist
-          className="min-w-64"
-          items={[
-            { label: "Solve the hard question", done: solved.includes("manual") },
-            { label: "Solve the repeated question", done: solved.includes("faq") },
-          ]}
-        />
-        {solved.length === 1 && <StatusPill tone="info">Now switch mission — do the same settings still work?</StatusPill>}
       </div>
     </div>
   );
