@@ -48,7 +48,7 @@ learn by doing — forty hands-on exhibits, each with a consequence, a revelatio
 | Souvenir | `src/lib/souvenir` | Canvas renderer, download/share helpers |
 
 Design decisions, the full exhibit specification, design system, coverage matrix and acceptance
-criteria live in [`docs/`](docs). The original brief is in
+criteria live in [`docs/`](docs); verification results are in [`docs/DELIVERY_REPORT.md`](docs/DELIVERY_REPORT.md). The original brief is in
 [`the-ai-museum/MASTER_PROMPT.md`](the-ai-museum/MASTER_PROMPT.md) and the knowledge base in
 [`the-ai-museum/COURSE_KNOWLEDGE.md`](the-ai-museum/COURSE_KNOWLEDGE.md).
 

@@ -110,7 +110,7 @@ export default function AboutPage() {
           <ul className="space-y-1 text-sm">
             {GALLERIES.map((g) => (
               <li key={g.id}>
-                <Link className="text-ivory hover:underline underline-offset-4" href={`/galleries/${g.slug}`}>{String(g.number).padStart(2, "0")} · {g.title}</Link>
+                <Link className="text-ivory underline decoration-brass/50 underline-offset-4 hover:decoration-brass" href={`/galleries/${g.slug}`}>{String(g.number).padStart(2, "0")} · {g.title}</Link>
                 <span className="text-ivory-mute"> — from {g.source}</span>
               </li>
             ))}

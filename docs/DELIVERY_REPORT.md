@@ -1,0 +1,80 @@
+# Delivery Report
+
+Status of The AI Museum against `the-ai-museum/MASTER_PROMPT.md`, separating what was verified
+in this build environment from what was not.
+
+## What was built
+
+- **Museum shell**: entrance with door transition, interactive SVG map plus accessible directory,
+  five wing pages, ten gallery pages following the prescribed arc (arrival → story → discovery →
+  interaction → consequence → revelation → deeper layer → reflection → souvenir → exploration),
+  exhibit shell with objective, labelled simulation stage, completion banner, revelation that
+  unlocks on completion (or on request), deeper layer, takeaway, reflection and onward navigation.
+- **All 40 exhibits** across ten galleries, each with its own mechanic, deterministic simulation
+  rules in `src/sim/gNN`, keyboard/touch path, feedback on wrong paths, and completion criteria.
+- **Story**: Maya, Alex, Sarah and Atlas at Nova Industries; Atlas grows in capability gallery by
+  gallery and is never presented as conscious, human or infallible.
+- **Explorer Passport**: ten stamps, per-exhibit log, optional name, resume, reset with
+  confirmation, versioned self-repairing `localStorage`, graceful no-storage mode.
+- **Souvenir**: 1200×630 PNG journey card / completion souvenir with the disclaimer "Not an
+  official Anthropic credential or certification". Web Share where supported.
+- **About & attribution**, 404 page, metadata, OG image, sitemap, robots.
+- **Docs**: product spec, content coverage matrix, design system, architecture, acceptance
+  criteria, sources (with verify-before-publication list), implementation plan, README.
+
+## Verified here
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | Clean (TypeScript strict + `noUncheckedIndexedAccess`) |
+| `npm run lint` | Clean |
+| `npm test` (Vitest) | **206 / 206 passed**, 14 files: all ten galleries' simulations, progress store (incl. corrupted and unavailable storage), content integrity (no drafts), coverage matrix (every concept taught), WCAG AA colour contrast of the token palette |
+| `npm run build` | Succeeds; 65 static pages |
+| `npm run test:e2e` (Playwright, Chromium) | **84 / 84 passed** — desktop 1440×900 and mobile (Pixel 7) |
+| E2E coverage | Every one of the 40 exhibits completed through the real UI after a wrong path is shown not to complete; navigation, map states, deep links, back/forward, 404s; story skip/replay; resume; passport stamps, name, reset confirmation, corrupted and blocked storage; PNG download (signature and 1200×630 dimensions checked); skip link; keyboard-only exhibit completion; reduced motion; accessible names on every control; touch completion; no horizontal scroll on all 50 gallery/exhibit pages on a phone; header fits 320px |
+| Visual review | Screenshots of entrance, map, passport, souvenir, About and all 40 exhibit stages reviewed; issues found were fixed (map label overlap, souvenir crowding, header wrap, cramped mobile layouts reported by gallery builders) |
+| Console | No console errors on any gallery or exhibit page during the screenshot crawl |
+| Lighthouse 12 (local production build) | See table below |
+
+### Lighthouse (local `next start`, Lighthouse 12, default throttling)
+
+| Page | Mobile perf | Desktop perf | Accessibility | Best practices | SEO | Mobile LCP | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Entrance `/` | 93 | 100 | 100 | 100 | 100 | 3.1 s | 0 |
+| Map | 91 | 100 | 100 | 100 | 100 | 3.2 s | 0 |
+| Gallery 01 | 92 | 100 | 100 | 100 | 100 | 3.2 s | 0 |
+| Exhibit g03-e2 Choose Your Engine | 92 | 100 | 100 | 100 | 100 | 3.2 s | 0 |
+| Exhibit g09-e3 Prove the Value | 88 | 100 | 100 | 100 | 100 | 3.2 s | 0 |
+| Passport | 92 | 100 | 100 | 100 | 100 | 3.2 s | 0 |
+| About | 94 | 100 | 100* | 100 | 100 | 3.0 s | 0 |
+
+\* About measured 96 in the full run (a link list relied on colour alone); fixed with a permanent
+underline and re-measured at 100 (desktop accessibility audit). Desktop LCP is 0.6–0.7 s on every page.
+Mobile LCP is the main remaining gap (Google's "good" threshold is 2.5 s): most of it is render
+delay under 4× CPU throttling, not network or fonts (fonts are preloaded and arrive in ~50 ms).
+
+Mobile figures use Lighthouse's simulated slow 4G and 4× CPU slowdown against a local server;
+real-world numbers on a CDN will differ.
+
+## Not verified / needs a human
+
+- **Product-specific claims** (model names, permission modes, slash commands, hook events, skill
+  priority, MCP SDK names, pilot guidance…) come from the course summaries and could not be
+  checked against live documentation from this environment. They are attributed to the course in
+  the UI and listed in `docs/SOURCES.md` — verify before public launch.
+- **Browsers other than Chromium** (Safari, Firefox) and **real screen readers** (VoiceOver,
+  NVDA) were not tested; automated accessible-name and contrast checks are not a substitute.
+- **Web Share** with files was not exercised (headless Chromium doesn't support it); the button
+  is hidden where unsupported.
+- **Deployment** to a public host was not performed (not authorised). Set `NEXT_PUBLIC_SITE_URL`
+  and the creator credit in `src/content/site.ts` first.
+- **Content review** by a subject-matter expert: the teaching content follows
+  `COURSE_KNOWLEDGE.md` but has not been reviewed by a person.
+
+## Known limitations
+
+- Fonts are self-hosted for the latin subset only; characters outside it fall back to system
+  fonts.
+- Progress is per browser and does not sync across devices.
+- Simulations are deliberately simplified teaching models; all numbers are illustrative and
+  labelled as such.
