@@ -1,4 +1,3 @@
-import { draftExhibit } from "../draft";
 import type { Gallery } from "../types";
 
 export const g09: Gallery = {
@@ -27,9 +26,138 @@ export const g09: Gallery = {
   onward: "The pilot works. Sarah's next question is bigger: how does the whole company change?",
   stamp: { label: "Delivery Studio", motto: "Measure, prove, hand off" },
   exhibits: [
-    draftExhibit("g09", 1, "find-the-opportunity", "Find the Opportunity", "Faster, or fundamentally different?"),
-    draftExhibit("g09", 2, "design-the-pilot", "Design the Pilot", "Thirty days to prove it."),
-    draftExhibit("g09", 3, "prove-the-value", "Prove the Value", "Assumptions are not evidence."),
-    draftExhibit("g09", 4, "handoff-challenge", "The Handoff Challenge", "Will it still work six months after you leave?"),
+    {
+      id: "g09-e1",
+      galleryId: "g09",
+      number: 1,
+      slug: "find-the-opportunity",
+      title: "Find the Opportunity",
+      kicker: "Faster, or fundamentally different?",
+      objective:
+        "Investigate six proposed use cases, classify each as a marginal or structural gain, and propose the one that qualifies as Nova's pilot.",
+      mechanic: "Investigation and qualification",
+      learningObjectives: [
+        "Marginal gains make existing tasks slightly faster; structural gains change what work gets done.",
+        "Qualify use cases on volume, complexity, measurability and developer readiness.",
+        "Proven structural patterns include code modernisation, new feature development, migration, test coverage and documentation.",
+      ],
+      completionCriteria: "All six use cases classified correctly and a fully qualified use case proposed as the pilot.",
+      sourceConcepts: ["c9.qualification", "c9.patterns"],
+      revelation: {
+        title: "The best pilot is the one that can prove something",
+        body: [
+          "Every idea on the pinboard had a sponsor. Two of them — email autocomplete and an everything-chatbot — would save seconds no one could measure. They're marginal gains: pleasant, popular and impossible to build a business case on.",
+          "Four were structural, in established patterns: modernisation, test coverage, documentation, new features. But structural isn't enough. The documentation project had no owner; the portal had no baseline and no agreed specification. A pilot that can't measure a result in 30 days can't make a decision.",
+          "Qualification is the first job of a Forward Deployed Engineer: high volume, real complexity, measurable outcomes and a team that owns the work and wants help.",
+        ],
+      },
+      deeper: [
+        { term: "Marginal gain", definition: "An incremental improvement to an existing task, often hard to measure or attribute." },
+        { term: "Structural gain", definition: "A change in what work is possible or how it is done, with measurable effect on outcomes." },
+        { term: "Developer readiness", definition: "Whether the people who own the work are available, willing and equipped to adopt new ways of working." },
+      ],
+      reflection: "Of the AI ideas in your organisation, which could show a measurable result in a month?",
+      takeaway: "Pick pilots that are structural, high-volume, complex, measurable and owned — not just popular.",
+    },
+    {
+      id: "g09-e2",
+      galleryId: "g09",
+      number: 2,
+      slug: "design-the-pilot",
+      title: "Design the Pilot",
+      kicker: "Thirty days to prove it.",
+      objective:
+        "Configure the pilot charter — cohort, ownership, scope, duration, baseline, threshold, assessment dates and access — then simulate the 30-day activation.",
+      mechanic: "Configuration with a consequence timeline",
+      learningObjectives: [
+        "A pilot needs a cohort that owns the use case, focused scope, fixed duration, baselines, measurable thresholds and agreed dates.",
+        "The 30-day activation runs pre-kickoff, week 1, weeks 2–3, week 4 and day 30, each with its own objective.",
+        "Productivity often dips early as people move from supervised to autonomous use; coaching prevents a plateau.",
+      ],
+      completionCriteria: "A pilot configuration simulated through Day 30 with no problems or warnings.",
+      sourceConcepts: ["c9.pilot", "c9.activation", "c9.change", "c9.failures"],
+      revelation: {
+        title: "Most pilots fail before they start",
+        body: [
+          "Every problem in the timeline came from the charter, not from the technology. No baseline meant nothing to compare against. Volunteers didn't own the work. Three use cases at once meant none got deep enough. An open end date let evaluation drift; a vague threshold meant no decision.",
+          "The healthy pilot looked unremarkable on paper: the team that owns the system, one use case, 30 days, baselines first, a measurable threshold and dates already in diaries — with access sorted before day one. The course recommends a cohort of at least 15 developers; treat that as guidance for seeing a real signal, not a universal law.",
+          "Notice the dip in week 1. It was expected. People learn in supervised mode, then gradually delegate whole tasks. Without coaching, many stay supervised forever.",
+        ],
+      },
+      deeper: [
+        { term: "Baseline", definition: "Measurements of current performance captured before the pilot, used to show what changed." },
+        { term: "Success threshold", definition: "A pre-agreed, measurable result that decides whether the pilot succeeded." },
+        { term: "Supervised to autonomous", definition: "The progression from reviewing every AI step to delegating whole tasks within guardrails." },
+      ],
+      reflection: "If your last project had been a pilot, what would its success threshold have been?",
+      takeaway: "Design the pilot to make a decision: owned, focused, time-boxed, baselined and measured.",
+      verify: ["The 15-developer cohort and 30-day structure are course recommendations for this engagement model, not universal rules."],
+    },
+    {
+      id: "g09-e3",
+      galleryId: "g09",
+      number: 3,
+      slug: "prove-the-value",
+      title: "Prove the Value",
+      kicker: "Assumptions are not evidence.",
+      objective:
+        "Replace each assumed figure in the ROI scorecard with a pilot measurement — productivity, quality, adoption and sentiment — and inspect the formulas.",
+      mechanic: "Assumed-versus-measured scorecard with visible formulas",
+      learningObjectives: [
+        "ROI rests on four categories: developer productivity, code quality, usage and adoption, and developer sentiment.",
+        "Before-and-after measurements translate into business value; assumptions only predict it.",
+        "Transparent formulas let others check and reproduce the result.",
+      ],
+      completionCriteria: "All four categories measured and the formulas viewed.",
+      sourceConcepts: ["c9.roi", "c9.failures"],
+      revelation: {
+        title: "The smaller number is the stronger one",
+        body: [
+          "The kickoff spreadsheet promised a spectacular ROI because every input was a hope: everyone using the tool, hours collapsing, defects vanishing. Drag an assumption and the ROI moves wherever you want it. That's what makes it worthless as evidence.",
+          "Measured, the result is smaller — and real. Fifteen of eighteen developers active, three and a half hours saved per module, three fewer escaped defects a month, sentiment up. Each figure traces to a baseline and a pilot measurement, and the formula is on the page for finance to re-run.",
+          "A weak business narrative is one of the most common reasons successful pilots don't renew. Evidence strength, not headline size, is what convinces a board.",
+        ],
+      },
+      deeper: [
+        { term: "ROI", definition: "Return on investment: (value − cost) ÷ cost, here expressed monthly as a percentage." },
+        { term: "Assumed vs measured", definition: "An assumption predicts a result; a measurement observes it against a baseline." },
+        { term: "Evidence strength", definition: "How much of a claim rests on measurement rather than assumption." },
+      ],
+      reflection: "Which number in your last business case was measured, and which was hoped?",
+      takeaway: "Measure before and after, show the formula, and prefer a smaller verified number to a bigger assumed one.",
+    },
+    {
+      id: "g09-e4",
+      galleryId: "g09",
+      number: 4,
+      slug: "handoff-challenge",
+      title: "The Handoff Challenge",
+      kicker: "Will it still work six months after you leave?",
+      objective:
+        "Pack the handoff kit, fast-forward six months to see which failure modes appear, then assemble the four-part Delivery Plan Pack.",
+      mechanic: "Kit packing with a six-month consequence timeline",
+      learningObjectives: [
+        "A handoff needs documentation, reusable skills, ROI evidence and an escalation path.",
+        "An internal champion owns CLAUDE.md, onboarding, skills, office hours and escalation.",
+        "The Delivery Plan Pack has four parts: qualification, pilot design, ROI scorecard and champion plan.",
+      ],
+      completionCriteria: "A kit that produces no failure modes over six months, and the four-part Delivery Plan Pack assembled.",
+      sourceConcepts: ["c9.handoff", "c9.champion", "c9.failures", "c9.planPack"],
+      revelation: {
+        title: "Success is measured after you leave",
+        body: [
+          "Every missing item surfaced as a failure months later: no documentation meant no self-service; no champion meant usage quietly dropped; no one owning CLAUDE.md meant Atlas followed outdated conventions; no evidence pack meant the renewal stalled. And the tempting extras — your personal phone number, a big licence order — made Nova more dependent, not less.",
+          "The goal of a Forward Deployed Engineer is to make themselves unnecessary. The capability has to live inside Nova: written down, owned by a named champion, measured, with a path for blockers.",
+          "The Delivery Plan Pack captures the engagement so it can be repeated: why this use case, how the pilot ran, what it proved, and who sustains it.",
+        ],
+      },
+      deeper: [
+        { term: "Internal champion", definition: "A named person inside the client who owns ongoing adoption, onboarding and configuration." },
+        { term: "Escalation path", definition: "An agreed route for blockers such as access or security issues to reach someone who can resolve them." },
+        { term: "Delivery Plan Pack", definition: "Qualification, pilot design, ROI scorecard and champion plan, packaged for reuse." },
+      ],
+      reflection: "If you left your role tomorrow, which of your work would keep running without you?",
+      takeaway: "Hand over documentation, skills, evidence, an escalation path and an owner — then the work outlives the engagement.",
+    },
   ],
 };
