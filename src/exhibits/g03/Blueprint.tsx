@@ -6,7 +6,7 @@ export function Blueprint({ children, className, label }: { children: ReactNode;
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[14px] border border-accent/30 bg-ink-950 p-5 sm:p-6",
+        "relative overflow-hidden rounded-[6px] bg-ink-950/70 p-5 sm:p-8",
         "bg-[linear-gradient(var(--accent-soft)_1px,transparent_1px),linear-gradient(90deg,var(--accent-soft)_1px,transparent_1px)] bg-[size:24px_24px]",
         className,
       )}
