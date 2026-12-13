@@ -50,7 +50,7 @@ export function SiteHeader() {
           <Link
             href="/passport"
             className="ml-1 hidden items-center gap-2 rounded-full border border-line px-2.5 py-1.5 text-xs text-ivory-dim hover:text-ivory sm:flex"
-            aria-label={hydrated ? `Progress: ${exhibitsDone} of ${exhibitsTotal} exhibits, ${stamps} of 10 stamps` : "Progress"}
+            aria-label={hydrated ? `${exhibitsDone}/${exhibitsTotal} exhibits complete, ${stamps} of 10 stamps. Open your passport` : "Progress. Open your passport"}
           >
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
               <circle cx="11" cy="11" r="9" fill="none" stroke="var(--color-ink-700)" strokeWidth="2.5" />

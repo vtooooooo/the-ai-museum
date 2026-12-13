@@ -36,7 +36,7 @@ export function StampSeal({
       <g transform={earned ? `rotate(${(gallery.number * 37) % 24 - 12} 100 100)` : undefined}>
         <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray={earned ? undefined : "4 6"} />
         <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.7" />
-        <text fontFamily="var(--font-mono)" fontSize="11.5" letterSpacing="2.6" fill="currentColor">
+        <text fontFamily="var(--font-mono)" fontSize="12" letterSpacing="2" fill="currentColor">
           <textPath href={`#${pathId}`} startOffset="2%">
             {`THE AI MUSEUM · GALLERY ${String(gallery.number).padStart(2, "0")} · ${gallery.stamp.label.toUpperCase()} ·`}
           </textPath>

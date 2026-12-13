@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export function Meter({
@@ -19,17 +19,18 @@ export function Meter({
   /** Optional marker positions (0..max) drawn on the track, e.g. a target. */
   thresholds?: Array<{ at: number; label: string }>;
 }) {
+  const labelId = useId();
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   const bar = { accent: "bg-accent", ok: "bg-ok", warn: "bg-warn", bad: "bg-bad" }[tone];
   return (
     <div className={cn("space-y-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-ivory-dim">{label}</span>
+        <span id={labelId} className="text-ivory-dim">{label}</span>
         <span className="font-mono text-ivory">{valueText ?? `${Math.round(value)} / ${max}`}</span>
       </div>
       <div
         role="meter"
-        aria-label={typeof label === "string" ? label : undefined}
+        aria-labelledby={labelId}
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.round(value)}

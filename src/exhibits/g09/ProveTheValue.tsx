@@ -130,7 +130,7 @@ export default function ProveTheValue({ onComplete }: ExhibitProps) {
               <p className="text-ivory-mute">All assumed</p>
               <p className="font-mono text-base text-ivory">{allAssumed.roiPercent}%</p>
             </div>
-            <div className={cn("rounded-[8px] border p-2", measured.length === 4 ? "border-ok/50" : "border-line opacity-60")}>
+            <div className={cn("rounded-[8px] border p-2", measured.length === 4 ? "border-ok/50" : "border-line border-dashed")}>
               <p className="text-ivory-mute">All measured</p>
               <p className="font-mono text-base text-ivory">{measured.length === 4 ? `${allMeasured.roiPercent}%` : "?"}</p>
             </div>
