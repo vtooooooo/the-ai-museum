@@ -51,27 +51,23 @@ export default function ProveTheValue({ onComplete }: ExhibitProps) {
   const c = CONSTANTS;
 
   return (
-    <div className="space-y-10">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-2xl text-ivory-dim">
-          Day 30. Sarah&rsquo;s board wants a number. The spreadsheet from the kickoff already says <strong className="text-ivory">{kickoff.roiPercent}% ROI</strong> — but every figure in it was a guess.
-          Replace assumptions with pilot measurements, one category at a time.
-        </p>
-        <Checklist
-          className="min-w-[16rem]"
-          items={[
-            { label: `Every category measured (${measured.length}/4)`, done: measured.length === 4 },
-            { label: "Formulas viewed", done: formulaViewed },
-          ]}
-        />
-      </div>
+    <div>
+      <Checklist
+        items={[
+          { label: `Every category measured (${measured.length}/4)`, done: measured.length === 4 },
+          { label: "Formulas viewed", done: formulaViewed },
+        ]}
+      />
+      <p className="mt-10 max-w-2xl text-lg text-ivory-dim">
+        Day 30, and Sarah&rsquo;s board wants a number. The kickoff spreadsheet says <strong className="text-ivory">{kickoff.roiPercent}% ROI</strong>, but every figure in it was a guess.
+      </p>
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <ul className="space-y-3">
+      <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <ul className="divide-y divide-line/60 border-y hairline">
           {ORDER.map((cat) => {
             const isM = measured.includes(cat);
             return (
-              <li key={cat} className={cn("rounded-[14px] border p-4", isM ? "border-ok/40 bg-ok/5" : "border-warn/40 bg-ink-950")}>
+              <li key={cat} className="py-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-display text-lg text-ivory">{CATEGORIES[cat].name}</p>
@@ -101,7 +97,7 @@ export default function ProveTheValue({ onComplete }: ExhibitProps) {
           })}
         </ul>
 
-        <aside className="space-y-4 rounded-[14px] border border-accent/40 bg-ink-950 p-5" aria-label="ROI scorecard">
+        <aside className="space-y-5 self-start rounded-[6px] bg-ivory/[0.045] p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:p-8" aria-label="ROI scorecard">
           <div className="flex items-center justify-between gap-3">
             <p className="eyebrow">Scorecard · monthly</p>
             <SimLabel kind="fictional" compact />
@@ -125,20 +121,20 @@ export default function ProveTheValue({ onComplete }: ExhibitProps) {
             <p className="font-display text-5xl text-accent" aria-live="polite">{s.roiPercent}%</p>
           </div>
           <Meter label="Evidence strength" value={strength} max={100} valueText={`${strength}% measured`} tone={strength === 100 ? "ok" : strength >= 50 ? "accent" : "warn"} />
-          <div className="grid grid-cols-2 gap-2 text-center text-xs">
-            <div className="rounded-[8px] border border-warn/40 p-2">
-              <p className="text-ivory-mute">All assumed</p>
-              <p className="font-mono text-base text-ivory">{allAssumed.roiPercent}%</p>
+          <dl className="grid grid-cols-2 gap-4 border-t hairline pt-4 text-xs">
+            <div>
+              <dt className="text-ivory-mute">All assumed</dt>
+              <dd className="font-mono text-base text-warn">{allAssumed.roiPercent}%</dd>
             </div>
-            <div className={cn("rounded-[8px] border p-2", measured.length === 4 ? "border-ok/50" : "border-line border-dashed")}>
-              <p className="text-ivory-mute">All measured</p>
-              <p className="font-mono text-base text-ivory">{measured.length === 4 ? `${allMeasured.roiPercent}%` : "?"}</p>
+            <div>
+              <dt className="text-ivory-mute">All measured</dt>
+              <dd className={cn("font-mono text-base", measured.length === 4 ? "text-ok" : "text-ivory-mute")}>{measured.length === 4 ? `${allMeasured.roiPercent}%` : "?"}</dd>
             </div>
-          </div>
+          </dl>
         </aside>
       </div>
 
-      <div className="rounded-[10px] border hairline">
+      <div className="mt-12 border-t hairline">
         <button
           type="button"
           aria-expanded={formulaOpen}
@@ -147,12 +143,12 @@ export default function ProveTheValue({ onComplete }: ExhibitProps) {
             setFormulaOpen((o) => !o);
             setFormulaViewed(true);
           }}
-          className="flex min-h-11 w-full items-center justify-between gap-4 px-4 py-3 text-left text-ivory"
+          className="flex min-h-11 w-full items-center justify-between gap-4 py-3 text-left text-ivory-dim hover:text-ivory"
         >
           <span>Show the formulas, with today&rsquo;s numbers</span>
           <Icon name="chevron-down" className={cn("shrink-0 transition-transform", formulaOpen && "rotate-180")} />
         </button>
-        <div id="ptv-formulas" hidden={!formulaOpen} className="border-t hairline px-4 py-4">
+        <div id="ptv-formulas" hidden={!formulaOpen} className="pb-4 pt-1">
           <ol className="space-y-2 font-mono text-sm text-ivory-dim">
             <li>adoption rate = {inputs.activeUsers} active ÷ {c.seats} seats = <span className="text-ivory">{s.adoptionRate}%</span></li>
             <li>
@@ -172,11 +168,11 @@ export default function ProveTheValue({ onComplete }: ExhibitProps) {
       </div>
 
       {measured.length === 4 ? (
-        <Feedback tone="ok" title={`From ${allAssumed.roiPercent}% assumed to ${allMeasured.roiPercent}% measured`}>
+        <Feedback className="mt-8" tone="ok" title={`From ${allAssumed.roiPercent}% assumed to ${allMeasured.roiPercent}% measured`}>
           Smaller — and defensible. Every number on the board slide now traces to a baseline and a pilot measurement, and anyone can re-run the formula.
         </Feedback>
       ) : measured.length > 0 ? (
-        <Feedback tone="warn" title="Part evidence, part hope">
+        <Feedback className="mt-8" tone="warn" title="Part evidence, part hope">
           The ROI still rests on {4 - measured.length} assumed {4 - measured.length === 1 ? "category" : "categories"}. Drag an assumption slider: the number moves, the evidence doesn&rsquo;t.
         </Feedback>
       ) : null}

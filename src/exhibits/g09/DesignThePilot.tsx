@@ -22,10 +22,10 @@ import {
 import type { ExhibitProps } from "../types";
 
 const SEV: Record<Severity, { cls: string; icon: "check" | "info" | "alert" | "cross"; label: string }> = {
-  good: { cls: "border-ok/50 text-ivory", icon: "check", label: "On track" },
-  expected: { cls: "border-info/40 text-ivory-dim", icon: "info", label: "Expected" },
-  warn: { cls: "border-warn/50 text-ivory", icon: "alert", label: "Warning" },
-  bad: { cls: "border-bad/60 text-ivory", icon: "cross", label: "Problem" },
+  good: { cls: "text-ivory", icon: "check", label: "On track" },
+  expected: { cls: "text-ivory-dim", icon: "info", label: "Expected" },
+  warn: { cls: "text-ivory", icon: "alert", label: "Warning" },
+  bad: { cls: "text-ivory", icon: "cross", label: "Problem" },
 };
 const SEV_TEXT: Record<Severity, string> = { good: "text-ok", expected: "text-info", warn: "text-warn", bad: "text-bad" };
 
@@ -46,9 +46,10 @@ export default function DesignThePilot({ onComplete }: ExhibitProps) {
   }
 
   return (
-    <div className="space-y-10">
-      <div className="grid gap-8 lg:grid-cols-[24rem_minmax(0,1fr)]">
-        <div className="space-y-5 rounded-[14px] border hairline bg-ink-950 p-5">
+    <div>
+      <Checklist items={[{ label: "Simulate a healthy pilot through Day 30", done: healthySim }]} />
+      <div className="mt-10 grid gap-12 lg:grid-cols-[24rem_minmax(0,1fr)]">
+        <div className="space-y-7">
           <p className="eyebrow">Pilot charter · Inventory modernisation</p>
           <Slider
             label="Cohort size"
@@ -111,10 +112,10 @@ export default function DesignThePilot({ onComplete }: ExhibitProps) {
           </Button>
         </div>
 
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-10">
+          <div>
+            <p className="eyebrow mb-3">Pilot health</p>
             <Checklist title="Pilot health" items={checks.map((h) => ({ label: h.label, done: h.ok }))} />
-            <Checklist className="min-w-[14rem]" items={[{ label: "Simulate a healthy pilot through Day 30", done: healthySim }]} />
           </div>
 
           <div aria-live="polite" className={cn(stale && "opacity-50")}>
@@ -122,7 +123,7 @@ export default function DesignThePilot({ onComplete }: ExhibitProps) {
               <p className="eyebrow">Activation timeline</p>
               <SimLabel kind="fictional" compact />
             </div>
-            <ol className="relative space-y-4 border-l border-accent/40 pl-6">
+            <ol className="relative space-y-6 border-l border-accent/40 pl-6">
               {PHASES.map((p) => (
                 <li key={p.id} className="relative">
                   <span aria-hidden className="absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-accent bg-ink-950" />
@@ -133,7 +134,7 @@ export default function DesignThePilot({ onComplete }: ExhibitProps) {
                     {(events ?? [])
                       .filter((e) => e.phase === p.id)
                       .map((e, i) => (
-                        <li key={i} className={cn("flex gap-2 rounded-[8px] border bg-ink-950 px-3 py-2 text-sm", SEV[e.severity].cls)}>
+                        <li key={i} className={cn("flex gap-2 py-1 text-sm", SEV[e.severity].cls)}>
                           <Icon name={SEV[e.severity].icon} className={cn("mt-0.5 shrink-0", SEV_TEXT[e.severity])} />
                           <span>
                             <span className="sr-only">{SEV[e.severity].label}: </span>
