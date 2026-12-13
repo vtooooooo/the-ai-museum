@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Checklist, ChoiceChips, Feedback, SortBoard, type Tone } from "@/components/ui";
+import { Button, Checklist, ChoiceChips, ExhibitPart, Feedback, SortBoard, type Tone } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useCompletion } from "@/lib/useCompletion";
 import { CONTROLS, controlsVerdict, DUTIES, judgeDuties, ROLES, type RoleId } from "@/sim/g10/blueprint";
@@ -50,23 +50,20 @@ export default function EnterpriseBlueprint({ onComplete }: ExhibitProps) {
   const verdicts: Record<string, Tone | undefined> = checked ? Object.fromEntries(duties.results.map((r) => [r.id, r.correct ? "ok" : "bad"])) : {};
 
   return (
-    <div className="space-y-12">
-      <section aria-labelledby="eb-part1">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h3 id="eb-part1" className="font-display text-2xl text-ivory">Part 1 · Staff the adoption team</h3>
-            <p className="mt-1 max-w-2xl text-ivory-dim">Enterprise adoption is cross-functional. Give each responsibility to the role that owns it.</p>
-          </div>
-          <Checklist
-            className="min-w-[16rem]"
-            items={[
-              { label: "Five roles staffed correctly", done: rolesDone },
-              { label: `Seven controls set soundly (${controls.soundCount}/7)`, done: controls.allSound },
-            ]}
-          />
-        </div>
+    <div>
+      <Checklist
+        items={[
+          { label: "Five roles staffed correctly", done: rolesDone },
+          { label: `Seven controls set soundly (${controls.soundCount}/7)`, done: controls.allSound },
+        ]}
+      />
+      <ExhibitPart
+        number={1}
+        title="Staff the adoption team"
+        intro="Enterprise adoption is cross-functional. Give each responsibility to the role that owns it."
+        className="mt-10"
+      >
         <SortBoard
-          className="mt-6"
           items={DUTIES.map((d) => ({ id: d.id, name: d.text, label: d.text }))}
           bins={(Object.keys(ROLES) as RoleId[]).map((r) => ({ id: r, name: ROLES[r], label: ROLES[r] }))}
           assignment={assignment}
@@ -76,30 +73,34 @@ export default function EnterpriseBlueprint({ onComplete }: ExhibitProps) {
           }}
           verdicts={verdicts}
         />
-        <Button className="mt-5" variant="primary" disabled={!duties.allPlaced} onClick={() => setChecked(true)}>
+        <Button className="mt-8" variant="primary" disabled={!duties.allPlaced} onClick={() => setChecked(true)}>
           Check the team
         </Button>
         {checked && (
-          <Feedback className="mt-4" tone={duties.allCorrect ? "ok" : "bad"} title={duties.allCorrect ? "The team is in place." : `${duties.correctCount} of 5 correct.`}>
+          <Feedback className="mt-6" tone={duties.allCorrect ? "ok" : "bad"} title={duties.allCorrect ? "The team is in place." : `${duties.correctCount} of 5 correct.`}>
             {duties.allCorrect
               ? "A sponsor for the why, a project manager for the plan, IT for the plumbing, enablement for skills, and communications for the story."
               : "Each role owns one thing. Who has the authority? Who runs the plan? Who configures systems? Who teaches? Who tells the story?"}
           </Feedback>
         )}
-      </section>
+      </ExhibitPart>
 
-      <section aria-labelledby="eb-part2" className="border-t hairline pt-8">
-        <h3 id="eb-part2" className="font-display text-2xl text-ivory">Part 2 · Fit out the building</h3>
-        <p className="mt-1 max-w-2xl text-ivory-dim">
-          Think of the AI platform as Nova&rsquo;s headquarters. Set each control the way a careful facilities team would.
-        </p>
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_13rem]">
-          <ol className="grid gap-4 xl:grid-cols-2">
+      <ExhibitPart
+        number={2}
+        title="Fit out the building"
+        intro="Think of the AI platform as Nova’s headquarters. Set each control the way a careful facilities team would."
+        ready={rolesDone}
+      >
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
+          <ol className="grid gap-x-10 xl:grid-cols-2">
             {CONTROLS.map((c) => {
               const opt = c.options.find((o) => o.id === choices[c.id]);
               return (
-                <li key={c.id} className={cn("rounded-[14px] border p-4", opt ? (opt.sound ? "border-ok/40" : "border-bad/50") : "border-line bg-ink-950")}>
-                  <p className="font-display text-lg text-ivory">{c.name}</p>
+                <li key={c.id} className="border-t hairline py-6">
+                  <p className="flex items-center gap-2 font-display text-lg text-ivory">
+                    {opt && <span aria-hidden className={cn("h-2 w-2 rounded-full", opt.sound ? "bg-ok" : "bg-bad")} />}
+                    {c.name}
+                  </p>
                   <p className="text-sm italic text-ivory-mute">{c.analogy}</p>
                   <ChoiceChips
                     className="mt-3"
@@ -121,13 +122,13 @@ export default function EnterpriseBlueprint({ onComplete }: ExhibitProps) {
           </div>
         </div>
         {controls.allSet && (
-          <Feedback className="mt-5" tone={controls.allSound ? "ok" : "warn"} title={controls.allSound ? "Ready to open the doors." : `${7 - controls.soundCount} control${7 - controls.soundCount === 1 ? "" : "s"} would cause trouble`}>
+          <Feedback className="mt-6" tone={controls.allSound ? "ok" : "warn"} title={controls.allSound ? "Ready to open the doors." : `${7 - controls.soundCount} control${7 - controls.soundCount === 1 ? "" : "s"} would cause trouble`}>
             {controls.allSound
               ? "Identity, access, data and spend are managed centrally — and the launch tells people why, where to get help and what to expect."
               : "Red floors are the risky settings. Each one has a consequence above."}
           </Feedback>
         )}
-      </section>
+      </ExhibitPart>
     </div>
   );
 }

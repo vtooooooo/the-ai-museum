@@ -50,26 +50,29 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
 
   const go = (station: number) => setS((p) => ({ ...p, station }));
 
+  const ROW = "flex w-full items-start gap-3 rounded-[8px] px-3 py-3 text-left transition-colors";
+  const ROW_ON = "bg-accent-soft text-ivory";
+  const ROW_OFF = "text-ivory-dim hover:bg-ivory/[0.04]";
+
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="rounded-[12px] border border-dashed border-accent/50 bg-ink-950/60 p-4">
-          <p className="eyebrow">Maya&rsquo;s requirement · pinned to the drafting table</p>
-          <p className="mt-1 text-ivory">{REQUIREMENT}</p>
-        </div>
-        <Checklist
-          items={[
-            { label: "Choose the relevant files", done: s.exploreOk },
-            { label: "Catch the flaw, approve the plan", done: s.planOk },
-            { label: "Watch the change being made", done: s.coded },
-            { label: "Deal with the failing test", done: s.testsOk },
-            { label: "Approve a clear commit", done: s.committed },
-          ]}
-        />
-      </div>
+    <div>
+      <Checklist
+        items={[
+          { label: "Choose the relevant files", done: s.exploreOk },
+          { label: "Catch the flaw, approve the plan", done: s.planOk },
+          { label: "Watch the change being made", done: s.coded },
+          { label: "Deal with the failing test", done: s.testsOk },
+          { label: "Approve a clear commit", done: s.committed },
+        ]}
+      />
+
+      <blockquote className="mt-10 max-w-3xl border-l-2 border-accent/60 pl-5">
+        <p className="eyebrow">Maya&rsquo;s requirement</p>
+        <p className="mt-2 font-display text-xl leading-snug text-ivory">{REQUIREMENT}</p>
+      </blockquote>
 
       {/* Station rail */}
-      <ol className="grid grid-cols-5 gap-1" aria-label="Workflow stations">
+      <ol className="mt-12 grid grid-cols-5 gap-1" aria-label="Workflow stations">
         {STATIONS.map((st, i) => {
           const done = [s.exploreOk, s.planOk, s.coded, s.testsOk, s.committed][i];
           const current = s.station === i;
@@ -77,7 +80,7 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
             <li key={st.id} aria-current={current ? "step" : undefined} className="flex flex-col items-center gap-2 text-center">
               <span
                 className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-full border-2 font-mono text-sm",
+                  "flex h-10 w-10 items-center justify-center rounded-full border font-mono text-sm",
                   done ? "border-accent bg-accent text-ink-950" : current ? "border-accent text-accent" : "border-line text-ivory-mute",
                 )}
               >
@@ -89,15 +92,15 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
         })}
       </ol>
 
-      <section aria-label={`Station: ${STATIONS[s.station]!.name}`} className="rounded-[14px] border hairline bg-ink-950 p-5 sm:p-6">
-        <h3 className="font-display text-2xl text-ivory">
-          {STATIONS[s.station]!.name} · <span className="text-ivory-dim">{STATIONS[s.station]!.verb}</span>
+      <section aria-label={`Station: ${STATIONS[s.station]!.name}`} className="mt-10 border-t hairline pt-10" key={s.station}>
+        <h3 className="font-display text-2xl text-ivory animate-rise">
+          {STATIONS[s.station]!.name} <span className="text-ivory-mute">· {STATIONS[s.station]!.verb}</span>
         </h3>
 
         {s.station === 0 && (
-          <div className="mt-4 space-y-4">
-            <p className="text-ivory-dim">Atlas will read whatever you point it at. Which files does this change actually touch?</p>
-            <ul className="grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 space-y-6">
+            <p className="max-w-2xl text-ivory-dim">Atlas reads whatever you point it at. Which files does this change actually touch?</p>
+            <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
               {FILES.map((f) => {
                 const on = selected.includes(f.path);
                 return (
@@ -109,12 +112,9 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
                         setSelected((p) => (on ? p.filter((x) => x !== f.path) : [...p, f.path]));
                         setExploreMsg(null);
                       }}
-                      className={cn(
-                        "flex w-full items-start gap-3 rounded-[10px] border px-3 py-2 text-left",
-                        on ? "border-accent bg-accent-soft" : "border-line bg-ink-850 hover:border-ivory-mute",
-                      )}
+                      className={cn(ROW, on ? ROW_ON : ROW_OFF)}
                     >
-                      <span className={cn("mt-1 h-3 w-3 shrink-0 rounded-sm border", on ? "border-accent bg-accent" : "border-ivory-mute")} aria-hidden="true" />
+                      <span className={cn("mt-1.5 h-3 w-3 shrink-0 rounded-sm border", on ? "border-accent bg-accent" : "border-ivory-mute")} aria-hidden="true" />
                       <span>
                         <span className="block font-mono text-sm text-ivory">{f.path}</span>
                         <span className="block text-xs text-ivory-mute">{f.purpose}</span>
@@ -148,16 +148,16 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
         )}
 
         {s.station === 1 && (
-          <div className="mt-4 space-y-4">
-            <p className="text-ivory-dim">Atlas proposes a plan. Nothing has changed yet. Flag any step you won&rsquo;t allow.</p>
-            <ol className="space-y-2">
+          <div className="mt-3 space-y-6">
+            <p className="max-w-2xl text-ivory-dim">Atlas proposes a plan; nothing has changed yet. Flag any step you won&rsquo;t allow.</p>
+            <ol className="max-w-3xl divide-y divide-line/60">
               {PLAN.map((step, i) => {
                 const on = flagged.includes(step.id);
                 return (
-                  <li key={step.id} className={cn("flex items-start gap-3 rounded-[10px] border px-3 py-2.5", on ? "border-bad/60 bg-bad/10" : "border-line")}>
-                    <span className="mt-0.5 font-mono text-sm text-accent">{i + 1}</span>
-                    <span className={cn("flex-1 text-ivory", on && "line-through decoration-bad")}>{step.text}</span>
-                    <Button size="sm" variant="ghost" icon="flag" aria-pressed={on} aria-label={`${on ? "Unflag" : "Flag"} step ${i + 1}`}
+                  <li key={step.id} className="flex items-center gap-4 py-2">
+                    <span className="font-mono text-sm text-accent">{i + 1}</span>
+                    <span className={cn("flex-1", on ? "text-ivory-mute line-through decoration-bad" : "text-ivory")}>{step.text}</span>
+                    <Button variant="ghost" icon="flag" aria-pressed={on} aria-label={`${on ? "Unflag" : "Flag"} step ${i + 1}`}
                       onClick={() => { setFlagged((p) => (on ? p.filter((x) => x !== step.id) : [...p, step.id])); setPlanMsg(null); }}>
                       {on ? "Flagged" : "Flag"}
                     </Button>
@@ -182,17 +182,17 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
         )}
 
         {s.station === 2 && (
-          <div className="mt-4 space-y-4">
-            <p className="text-ivory-dim">Atlas implements the approved plan. You watch the changes appear.</p>
-            <div className="overflow-x-auto rounded-[10px] border hairline bg-ink-900 font-mono text-[0.8rem]" aria-live="polite">
+          <div className="mt-3 space-y-6">
+            <p className="max-w-2xl text-ivory-dim">Atlas implements the approved plan. Watch the changes appear.</p>
+            <div className="overflow-x-auto rounded-[8px] bg-ink-950 py-2 font-mono text-[0.8rem] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]" aria-live="polite">
               {DIFF_LINES.slice(0, revealed).map((l, i) => (
-                <div key={i} className={cn("flex gap-3 px-3 py-1 animate-rise", l.kind === "add" && "bg-ok/10 text-ok", l.kind === "ctx" && "text-ivory-mute")}>
+                <div key={i} className={cn("flex gap-3 px-4 py-1 animate-rise", l.kind === "add" && "bg-ok/10 text-ok", l.kind === "ctx" && "text-ivory-mute")}>
                   <span className="w-44 shrink-0 truncate text-ivory-mute">{l.file}</span>
                   <span aria-hidden="true">{l.kind === "add" ? "+" : " "}</span>
                   <span className="whitespace-pre">{l.text}</span>
                 </div>
               ))}
-              {revealed === 0 && <p className="px-3 py-4 text-ivory-mute">No changes yet.</p>}
+              {revealed === 0 && <p className="px-4 py-4 text-ivory-mute">No changes yet.</p>}
             </div>
             {revealed === 0 && <Button variant="primary" icon="play" onClick={() => setRevealed(1)}>Let Atlas implement the plan</Button>}
             {codingDone && (
@@ -205,8 +205,8 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
         )}
 
         {s.station === 3 && (
-          <div className="mt-4 space-y-4">
-            <ul className="space-y-1 font-mono text-sm" aria-label="Test results">
+          <div className="mt-3 space-y-6">
+            <ul className="space-y-1.5 rounded-[8px] bg-ink-950 px-4 py-3 font-mono text-sm" aria-label="Test results">
               {(s.testsOk ? TESTS_FIRST_RUN.map((t) => ({ ...t, pass: true })) : TESTS_FIRST_RUN).map((t) => (
                 <li key={t.name} className={cn("flex items-center gap-2", t.pass ? "text-ok" : "text-bad")}>
                   <Icon name={t.pass ? "check" : "cross"} size={15} />
@@ -216,14 +216,17 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
               ))}
             </ul>
             {!s.testsOk && (
-              <div role="group" aria-label="What do you do with the failing test?" className="grid gap-2 md:grid-cols-3">
-                {(Object.keys(TEST_DECISIONS) as TestDecision[]).map((d) => (
-                  <button key={d} type="button" aria-pressed={decision === d}
-                    onClick={() => { setDecision(d); if (TEST_DECISIONS[d].ok) setS((p) => ({ ...p, testsOk: true })); }}
-                    className={cn("rounded-[10px] border p-3 text-left text-sm", decision === d ? "border-accent bg-accent-soft text-ivory" : "border-line bg-ink-850 text-ivory-dim hover:border-ivory-mute")}>
-                    {TEST_DECISIONS[d].label}
-                  </button>
-                ))}
+              <div role="group" aria-label="What do you do with the failing test?">
+                <p className="eyebrow">One test fails. What do you do?</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(Object.keys(TEST_DECISIONS) as TestDecision[]).map((d) => (
+                    <button key={d} type="button" aria-pressed={decision === d}
+                      onClick={() => { setDecision(d); if (TEST_DECISIONS[d].ok) setS((p) => ({ ...p, testsOk: true })); }}
+                      className={cn("min-h-11 rounded-full border px-4 py-2 text-left text-sm transition-colors", decision === d ? "border-accent bg-accent-soft text-ivory" : "border-line/70 text-ivory-dim hover:border-ivory-mute hover:text-ivory")}>
+                      {TEST_DECISIONS[d].label}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             {decision && (
@@ -236,14 +239,15 @@ export default function ExplorePlanCodeCommit({ onComplete }: ExhibitProps) {
         )}
 
         {s.station === 4 && (
-          <div className="mt-4 space-y-4">
-            <p className="text-ivory-dim">Atlas offers three commit messages. Which one do you approve?</p>
-            <div role="group" aria-label="Commit message" className="space-y-2">
+          <div className="mt-3 space-y-6">
+            <p className="max-w-2xl text-ivory-dim">Atlas offers three commit messages. Which one do you approve?</p>
+            <div role="group" aria-label="Commit message" className="max-w-3xl space-y-1">
               {(Object.keys(COMMIT_MESSAGES) as CommitChoice[]).map((c) => (
                 <button key={c} type="button" aria-pressed={commit === c} disabled={s.committed}
                   onClick={() => { setCommit(c); if (COMMIT_MESSAGES[c].ok) setS((p) => ({ ...p, committed: true })); }}
-                  className={cn("block w-full rounded-[10px] border px-4 py-2.5 text-left font-mono text-sm", commit === c ? "border-accent bg-accent-soft text-ivory" : "border-line bg-ink-850 text-ivory-dim hover:border-ivory-mute")}>
-                  {COMMIT_MESSAGES[c].text}
+                  className={cn(ROW, "font-mono text-sm", commit === c ? ROW_ON : ROW_OFF, "disabled:cursor-default")}>
+                  <span aria-hidden="true" className="text-ivory-mute">$</span>
+                  <span>{COMMIT_MESSAGES[c].text}</span>
                 </button>
               ))}
             </div>

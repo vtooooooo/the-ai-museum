@@ -95,8 +95,7 @@ body {
 }
 
 .spotlight {
-  background: radial-gradient(70% 60% at 50% 0%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 70%),
-    var(--color-ink-900);
+  background: radial-gradient(60% 420px at 50% 0%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 75%);
 }
 
 .hairline {

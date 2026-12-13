@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Checklist, ChoiceChips, Feedback, Meter, SimLabel } from "@/components/ui";
+import { Button, Checklist, ChoiceChips, ExhibitPart, Feedback, Icon, Meter, SimLabel } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useCompletion } from "@/lib/useCompletion";
 import {
@@ -53,48 +53,50 @@ export default function AdoptionStrategy({ onComplete }: ExhibitProps) {
   const remaining = BUDGET - total(current);
 
   return (
-    <div className="space-y-12">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-2xl text-ivory-dim">
-          Sarah gives you 100 points of effort per phase. Spend them where each phase needs them most — the indicators will tell you if it&rsquo;s working.
-        </p>
-        <Checklist
-          className="min-w-[16rem]"
-          items={[
-            ...PHASE_ORDER.map((p) => ({ label: `${PHASES[p].name} passed`, done: passed.includes(p) })),
-            { label: "Champions vs trainers matched", done: rolesDone },
-          ]}
-        />
-      </div>
-
-      <ol className="grid gap-2 sm:grid-cols-3" aria-label="Phases">
+    <div>
+      <Checklist
+        items={[
+          ...PHASE_ORDER.map((p) => ({ label: `${PHASES[p].name} passed`, done: passed.includes(p) })),
+          { label: "Champions vs trainers matched", done: rolesDone },
+        ]}
+      />
+      <ExhibitPart
+        number={1}
+        title="Three phases, one budget"
+        intro="Sarah gives you 100 points of effort per phase. Spend them where each phase needs them most, and watch the indicators."
+        className="mt-10"
+      >
+      <ol className="grid gap-6 sm:grid-cols-3" aria-label="Phases">
         {PHASE_ORDER.map((p) => (
           <li
             key={p}
             aria-current={p === phase ? "step" : undefined}
             className={cn(
-              "rounded-[10px] border px-4 py-3",
-              passed.includes(p) ? "border-ok/50 bg-ok/5" : p === phase ? "border-accent bg-accent-soft" : "border-line opacity-60",
+              "border-t-2 pt-3",
+              passed.includes(p) ? "border-ok/60" : p === phase ? "border-accent" : "border-line opacity-60",
             )}
           >
             <p className="eyebrow">{PHASES[p].timeline}</p>
-            <p className="font-display text-lg text-ivory">{PHASES[p].name}</p>
+            <p className="flex items-center gap-2 font-display text-lg text-ivory">
+              {PHASES[p].name}
+              {passed.includes(p) && <Icon name="check" className="text-ok" />}
+            </p>
             <p className="text-xs text-ivory-mute">{PHASES[p].objective}</p>
           </li>
         ))}
       </ol>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="as-alloc">
           {phase ? (
             <>
-              <h3 id="as-alloc" className="font-display text-2xl text-ivory">
+              <h3 id="as-alloc" className="font-display text-xl text-ivory">
                 {PHASES[phase].name}: allocate effort
               </h3>
               <p className="mt-1 text-sm text-ivory-mute" aria-live="polite">
                 {remaining} of {BUDGET} points left
               </p>
-              <ul className="mt-5 space-y-4">
+              <ul className="mt-6 space-y-6">
                 {AREA_ORDER.map((a) => (
                   <li key={a} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
                     <div>
@@ -117,10 +119,10 @@ export default function AdoptionStrategy({ onComplete }: ExhibitProps) {
               </Button>
             </>
           ) : (
-            <h3 id="as-alloc" className="font-display text-2xl text-ivory">All three phases complete</h3>
+            <h3 id="as-alloc" className="font-display text-xl text-ivory">All three phases complete</h3>
           )}
           {result && (
-            <Feedback className="mt-4" tone={result.pass ? "ok" : "bad"} title={result.pass ? `${PHASES[passed[passed.length - 1] ?? "activation"].name} succeeded` : "This phase stalls"}>
+            <Feedback className="mt-6" tone={result.pass ? "ok" : "bad"} title={result.pass ? `${PHASES[passed[passed.length - 1] ?? "activation"].name} succeeded` : "This phase stalls"}>
               {result.pass ? (
                 phase ? `Next: ${PHASES[phase].name}. Priorities change.` : "Nova has moved from activation to expansion."
               ) : (
@@ -134,7 +136,7 @@ export default function AdoptionStrategy({ onComplete }: ExhibitProps) {
           )}
         </section>
 
-        <aside className="space-y-5 rounded-[14px] border hairline bg-ink-950 p-5" aria-label="Indicators">
+        <aside className="space-y-5 hairline lg:border-l lg:pl-10" aria-label="Indicators">
           <div className="flex items-center justify-between gap-3">
             <p className="eyebrow">Indicators</p>
             <SimLabel kind="illustrative" compact />
@@ -156,15 +158,23 @@ export default function AdoptionStrategy({ onComplete }: ExhibitProps) {
         </aside>
       </div>
 
-      <section aria-labelledby="as-roles" className="border-t hairline pt-8">
-        <h3 id="as-roles" className="font-display text-2xl text-ivory">Champion or trainer?</h3>
-        <p className="mt-1 max-w-2xl text-ivory-dim">Both spread capability. They do it differently.</p>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+      </ExhibitPart>
+
+      <ExhibitPart
+        number={2}
+        title="Champion or trainer?"
+        intro="Both spread capability. They do it differently."
+        ready={passed.length === 3}
+      >
+        <ul className="grid gap-x-10 md:grid-cols-2">
           {ROLE_STATEMENTS.map((s) => {
             const res = r.results.find((x) => x.id === s.id);
             return (
-              <div key={s.id} className={cn("rounded-[10px] border p-4", rolesChecked && res?.correct ? "border-ok/50" : rolesChecked && res?.answered ? "border-bad/50" : "border-line")}>
-                <p className="mb-3 text-ivory">{s.text}</p>
+              <li key={s.id} className="border-t hairline py-5">
+                <p className="mb-3 flex items-start gap-2 text-ivory">
+                  {rolesChecked && res?.answered && <Icon name={res.correct ? "check" : "cross"} className={cn("mt-1 shrink-0", res.correct ? "text-ok" : "text-bad")} />}
+                  {s.text}
+                </p>
                 <ChoiceChips<EnablerRole>
                   legend={s.text}
                   hideLegend
@@ -178,21 +188,21 @@ export default function AdoptionStrategy({ onComplete }: ExhibitProps) {
                     { value: "trainer", label: "Trainer" },
                   ]}
                 />
-              </div>
+              </li>
             );
           })}
-        </div>
-        <Button className="mt-5" variant="primary" disabled={!r.allAnswered} onClick={() => setRolesChecked(true)}>
+        </ul>
+        <Button className="mt-6" variant="primary" disabled={!r.allAnswered} onClick={() => setRolesChecked(true)}>
           Check roles
         </Button>
         {rolesChecked && (
-          <Feedback className="mt-4" tone={r.allCorrect ? "ok" : "bad"} title={r.allCorrect ? "Culture and curriculum." : "Some mixed up."}>
+          <Feedback className="mt-6" tone={r.allCorrect ? "ok" : "bad"} title={r.allCorrect ? "Culture and curriculum." : "Some mixed up."}>
             {r.allCorrect
               ? "Champions drive adoption from inside teams through peer support; trainers build fluency through structured education. You need both."
               : "Champions work alongside colleagues day to day. Trainers run structured, scheduled learning."}
           </Feedback>
         )}
-      </section>
+      </ExhibitPart>
     </div>
   );
 }

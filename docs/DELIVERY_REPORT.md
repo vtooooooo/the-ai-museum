@@ -5,7 +5,7 @@ in this build environment from what was not.
 
 ## What was built
 
-- **Museum shell**: entrance with door transition, interactive SVG map plus accessible directory,
+- **Museum shell**: entrance with door transition, interactive SVG map with named, keyboard-reachable rooms,
   five wing pages, ten gallery pages following the prescribed arc (arrival → story → discovery →
   interaction → consequence → revelation → deeper layer → reflection → souvenir → exploration),
   exhibit shell with objective, labelled simulation stage, completion banner, revelation that
@@ -14,7 +14,7 @@ in this build environment from what was not.
   rules in `src/sim/gNN`, keyboard/touch path, feedback on wrong paths, and completion criteria.
 - **Story**: Maya, Alex, Sarah and Atlas at Nova Industries; Atlas grows in capability gallery by
   gallery and is never presented as conscious, human or infallible.
-- **Explorer Passport**: ten stamps, per-exhibit log, optional name, resume, reset with
+- **Explorer Passport**: ten stamps, overall progress, optional name, resume, reset with
   confirmation, versioned self-repairing `localStorage`, graceful no-storage mode.
 - **Souvenir**: 1200×630 PNG journey card / completion souvenir with the disclaimer "Not an
   official Anthropic credential or certification". Web Share where supported.
@@ -78,3 +78,17 @@ real-world numbers on a CDN will differ.
 - Progress is per browser and does not sync across devices.
 - Simulations are deliberately simplified teaching models; all numbers are illustrative and
   labelled as such.
+
+## UI/UX refinement (December 2026)
+
+"Minimal outside, immersive inside." Homepage reduced to entrance → The Evolution of Intelligence
+(sourced, keyboard-navigable timeline) → Begin your journey → minimal footer. Map directory and
+passport exhibit log removed (exhibit tracking unchanged). About rewritten as "Behind the Museum"
+with collapsible sources. Galleries open with a short scene that introduces characters only where
+they matter; exhibits show one stage at a time with a 01–04 selector, progressive never-locked
+parts, discovery after interaction and previous/next. All 40 exhibits keep their simulations,
+completion rules, reset and passport integration; no routes or storage keys changed.
+
+Verified after the refinement: typecheck and lint clean; 206/206 unit tests; 92/92 Playwright
+tests (desktop 1440×900 and mobile Pixel 7); production build; Lighthouse (mobile emulation) on
+home / an exhibit / About — accessibility, best practices and SEO 100, performance 93–97.

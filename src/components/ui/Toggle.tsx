@@ -10,6 +10,7 @@ export function Toggle({
   onChange,
   disabled,
   className,
+  inline = false,
 }: {
   label: ReactNode;
   description?: ReactNode;
@@ -17,6 +18,8 @@ export function Toggle({
   onChange: (v: boolean) => void;
   disabled?: boolean;
   className?: string;
+  /** Size to content instead of filling the row. */
+  inline?: boolean;
 }) {
   return (
     <button
@@ -26,8 +29,8 @@ export function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "flex min-h-11 w-full items-center justify-between gap-4 rounded-[10px] border px-4 py-2.5 text-left transition-colors disabled:opacity-40",
-        checked ? "border-accent/70 bg-accent-soft" : "border-line bg-ink-850 hover:border-ivory-mute",
+        "flex min-h-11 items-center justify-between gap-4 rounded-[10px] py-2.5 text-left transition-colors hover:bg-ivory/[0.03] disabled:opacity-40",
+        inline ? "w-auto px-2" : "w-full",
         className,
       )}
     >

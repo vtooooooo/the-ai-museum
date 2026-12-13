@@ -53,69 +53,63 @@ export default function DelegationDesk({ onComplete }: ExhibitProps) {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        {/* The desk: one task card at a time */}
-        <div className="rounded-[16px] border hairline bg-[radial-gradient(80%_70%_at_50%_0%,var(--accent-soft),transparent)] p-5 sm:p-8">
-          <div className="flex items-center justify-between gap-3">
-            <p className="eyebrow">The desk · {TASKS.length - remaining.length} of {TASKS.length} dealt</p>
-            {remaining.length > 0 && <span className="font-mono text-xs text-ivory-mute">{remaining.length} in the pile</span>}
-          </div>
-          {task ? (
-            <div key={task.id} className="animate-rise mx-auto mt-6 max-w-xl rounded-[12px] border border-accent/50 bg-ink-850 p-6 shadow-[0_20px_60px_-30px_var(--accent)]">
-              <span className="eyebrow text-accent">{TAG_LABEL[task.tag]}</span>
-              <h3 className="mt-2 font-display text-2xl leading-snug text-ivory" aria-live="polite">
-                {task.title}
-              </h3>
-              <p className="mt-2 text-sm text-ivory-dim">{task.detail}</p>
-            </div>
-          ) : (
-            <div className="mx-auto mt-6 max-w-xl rounded-[12px] border border-dashed border-line p-6 text-center text-ivory-dim">
-              Every task is dealt. Review the trays below, then check your desk.
-            </div>
-          )}
-          <div className="mt-6 grid gap-3 sm:grid-cols-3" role="group" aria-label={task ? `Deal “${task.title}” to a tray` : "Trays"}>
-            {TRAY_ORDER.map((tray) => (
-              <button
-                key={tray}
-                type="button"
-                disabled={!task}
-                onClick={() => deal(tray)}
-                aria-label={task ? `Deal to ${TRAYS[tray].name}` : TRAYS[tray].name}
-                className="flex min-h-24 flex-col items-start gap-2 rounded-[12px] border border-line bg-ink-900 p-4 text-left transition-colors enabled:hover:border-accent enabled:hover:bg-accent-soft disabled:opacity-50"
-              >
-                <TrayGlyph tray={tray} />
-                <span className="font-medium text-ivory">{TRAYS[tray].name}</span>
-                <span className="text-xs text-ivory-mute">{TRAYS[tray].hint}</span>
-              </button>
-            ))}
-          </div>
+    <div>
+      <Checklist
+        items={[
+          { label: "Deal all eight tasks", done: judged.allPlaced },
+          { label: "No unsafe delegation", done: checked && judged.allPlaced && judged.unsafe === 0 },
+        ]}
+      />
+
+      {/* The desk: one task at a time */}
+      <section aria-label="The desk" className="mt-10">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="eyebrow">The desk · {TASKS.length - remaining.length} of {TASKS.length} dealt</p>
+          {remaining.length > 0 && <span className="font-mono text-xs text-ivory-mute">{remaining.length} in the pile</span>}
         </div>
-        <aside className="space-y-4">
-          <Checklist
-            items={[
-              { label: "Deal all eight tasks", done: judged.allPlaced },
-              { label: "No unsafe delegation", done: checked && judged.allPlaced && judged.unsafe === 0 },
-            ]}
-          />
-          <p className="text-sm text-ivory-mute">
-            Changed your mind? Select any dealt task in the trays to pick it up again.
+        {task ? (
+          <div key={task.id} className="animate-rise mx-auto mt-6 max-w-2xl rounded-[6px] bg-ivory/[0.045] p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:p-8">
+            <span className="eyebrow text-accent">{TAG_LABEL[task.tag]}</span>
+            <h2 className="mt-2 font-display text-2xl leading-snug text-ivory sm:text-3xl" aria-live="polite">
+              {task.title}
+            </h2>
+            <p className="mt-3 text-ivory-dim">{task.detail}</p>
+          </div>
+        ) : (
+          <p className="mx-auto mt-6 max-w-2xl py-6 text-center font-display text-xl italic text-ivory-dim">
+            Every task is dealt. Review the trays below, then check your desk.
           </p>
-        </aside>
-      </div>
+        )}
+        <div className="mx-auto mt-6 grid max-w-2xl gap-2 sm:grid-cols-3" role="group" aria-label={task ? `Deal “${task.title}” to a tray` : "Trays"}>
+          {TRAY_ORDER.map((tray) => (
+            <button
+              key={tray}
+              type="button"
+              disabled={!task}
+              onClick={() => deal(tray)}
+              aria-label={task ? `Deal to ${TRAYS[tray].name}` : TRAYS[tray].name}
+              className="flex min-h-11 flex-col items-start gap-2 rounded-[10px] border border-line/70 px-4 py-3 text-left transition-colors enabled:hover:border-accent enabled:hover:bg-accent-soft disabled:opacity-40"
+            >
+              <TrayGlyph tray={tray} />
+              <span className="font-medium text-ivory">{TRAYS[tray].name}</span>
+              <span className="text-xs text-ivory-mute">{TRAYS[tray].hint}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* The trays */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="mt-14 grid gap-x-8 gap-y-10 md:grid-cols-3">
         {TRAY_ORDER.map((tray) => {
           const inTray = TASKS.filter((t) => placement[t.id] === tray);
           return (
-            <section key={tray} aria-label={`${TRAYS[tray].name} tray`} className="rounded-[12px] border hairline bg-ink-950/70 p-4">
+            <section key={tray} aria-label={`${TRAYS[tray].name} tray`} className="border-t hairline pt-4">
               <div className="flex items-center gap-3">
                 <TrayGlyph tray={tray} />
-                <h4 className="font-display text-lg text-ivory">{TRAYS[tray].name}</h4>
+                <h3 className="font-display text-lg text-ivory">{TRAYS[tray].name}</h3>
                 <span className="ml-auto font-mono text-xs text-ivory-mute">{inTray.length}</span>
               </div>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 space-y-1">
                 {inTray.map((t) => {
                   const r = judged.results.find((x) => x.id === t.id)!;
                   return (
@@ -125,8 +119,8 @@ export default function DelegationDesk({ onComplete }: ExhibitProps) {
                         onClick={() => setCurrent(t.id)}
                         aria-label={`${t.title}. In ${TRAYS[tray].name}.${checked ? ` ${r.rating === "unsafe" ? "Unsafe" : r.rating === "best" ? "Best choice" : "Acceptable"}.` : ""} Select to re-deal.`}
                         className={cn(
-                          "w-full rounded-[8px] border px-3 py-2 text-left text-sm transition-colors",
-                          current === t.id ? "border-accent bg-accent-soft text-ivory" : "border-line text-ivory-dim hover:text-ivory",
+                          "min-h-11 w-full rounded-[8px] px-3 py-2.5 text-left text-sm transition-colors",
+                          current === t.id ? "bg-accent-soft text-ivory" : "text-ivory-dim hover:bg-ivory/[0.04] hover:text-ivory",
                         )}
                       >
                         {t.title}
@@ -142,13 +136,15 @@ export default function DelegationDesk({ onComplete }: ExhibitProps) {
                     </li>
                   );
                 })}
+                {inTray.length === 0 && <li className="px-3 py-2.5 text-sm text-ivory-mute">Empty</li>}
               </ul>
             </section>
           );
         })}
       </div>
+      <p className="mt-6 text-sm text-ivory-mute">Changed your mind? Select any dealt task to pick it up again.</p>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
         <Button variant="primary" disabled={!judged.allPlaced} onClick={() => setChecked(true)}>
           Check my desk
         </Button>
@@ -156,6 +152,7 @@ export default function DelegationDesk({ onComplete }: ExhibitProps) {
       </div>
       {checked && (
         <Feedback
+          className="mt-6"
           tone={judged.unsafe === 0 ? "ok" : "bad"}
           title={judged.unsafe === 0 ? `Responsibly delegated — ${judged.best} of 8 in the best tray.` : `${judged.unsafe} unsafe ${judged.unsafe === 1 ? "placement" : "placements"}.`}
         >

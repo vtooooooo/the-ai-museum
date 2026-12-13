@@ -24,55 +24,56 @@ export default function AutomationScheduler({ onComplete }: ExhibitProps) {
   useCompletion(matched && simulated, onComplete);
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="space-y-2">
-          <p className="text-ivory-dim">Five jobs for next week. For each, choose how the work should start — then simulate the week on the operations board.</p>
-          <SimLabel kind="course" compact />
-        </div>
-        <Checklist
-          items={[
-            { label: "Match all five jobs", done: matched },
-            { label: "Simulate the week", done: simulated },
-          ]}
-        />
+    <div>
+      <Checklist
+        items={[
+          { label: "Match all five jobs", done: matched },
+          { label: "Simulate the week", done: simulated },
+        ]}
+      />
+
+      <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3">
+        <p className="max-w-2xl text-lg text-ivory-dim">Five jobs for next week. Choose how each one should start, then run the week.</p>
+        <SimLabel kind="course" compact />
       </div>
 
-      <ol className="space-y-4">
+      <ol className="mt-6 divide-y divide-line/60">
         {JOBS.map((job, i) => {
           const r = judged.results[i]!;
           return (
-            <li key={job.id} className="rounded-[14px] border hairline p-4">
-              <p className="mb-3 text-ivory"><span className="font-mono text-accent">Job {i + 1}.</span> {job.text}</p>
-              <ChoiceChips<Mechanism>
-                legend={`Job ${i + 1}`}
-                hideLegend
-                value={answers[job.id] ?? null}
-                onChange={(v) => { setAnswers((a) => ({ ...a, [job.id]: v })); setChecked(false); setSimulated(false); }}
-                options={(Object.keys(MECHANISMS) as Mechanism[]).map((m) => ({ value: m, label: MECHANISMS[m].name }))}
-              />
-              {checked && (
-                <p className={r.correct ? "mt-2 text-sm text-ok" : "mt-2 text-sm text-bad"}>
-                  {r.correct ? `Correct — ${MECHANISMS[job.answer].short.toLowerCase()}.` : "Not the best fit. Ask: what starts this work, and where does it run?"}
-                </p>
-              )}
+            <li key={job.id} className="grid gap-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-10">
+              <p className="text-ivory"><span className="mr-2 font-mono text-xs text-accent">Job {i + 1}</span>{job.text}</p>
+              <div>
+                <ChoiceChips<Mechanism>
+                  legend={`Job ${i + 1}`}
+                  hideLegend
+                  value={answers[job.id] ?? null}
+                  onChange={(v) => { setAnswers((a) => ({ ...a, [job.id]: v })); setChecked(false); setSimulated(false); }}
+                  options={(Object.keys(MECHANISMS) as Mechanism[]).map((m) => ({ value: m, label: MECHANISMS[m].name }))}
+                />
+                {checked && (
+                  <p className={r.correct ? "mt-3 text-sm text-ok" : "mt-3 text-sm text-bad"}>
+                    {r.correct ? `Correct — ${MECHANISMS[job.answer].short.toLowerCase()}.` : "Not the best fit. Ask: what starts this work, and where does it run?"}
+                  </p>
+                )}
+              </div>
             </li>
           );
         })}
       </ol>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button variant="secondary" disabled={!judged.allAnswered} onClick={() => setChecked(true)}>Check assignments</Button>
         <Button variant="primary" icon="play" disabled={!matched} onClick={() => setSimulated(true)}>Simulate the week</Button>
       </div>
       {checked && (
-        <Feedback tone={judged.allCorrect ? "ok" : "bad"} title={judged.allCorrect ? "Every job has the right starting point" : `${judged.correctCount} of ${JOBS.length} matched`}>
+        <Feedback className="mt-6" tone={judged.allCorrect ? "ok" : "bad"} title={judged.allCorrect ? "Every job has the right starting point" : `${judged.correctCount} of ${JOBS.length} matched`}>
           {judged.allCorrect ? "Now run the week and watch when — and where — each one fires." : "Look at the trigger: a clock, a pipeline, a GitHub event, a need for isolation, or your own application."}
         </Feedback>
       )}
 
       {simulated && (
-        <figure className="space-y-3 rounded-[14px] border hairline bg-ink-950 p-4 sm:p-5">
+        <figure className="mt-14 space-y-4 border-t hairline pt-8">
           <div className="flex items-center justify-between gap-2">
             <figcaption className="eyebrow">Operations board · one week · {runsInWeek()} runs</figcaption>
             <SimLabel kind="illustrative" compact />
@@ -103,7 +104,7 @@ export default function AutomationScheduler({ onComplete }: ExhibitProps) {
         </figure>
       )}
       {simulated && (
-        <Feedback tone="ok" title="The week ran without anyone pressing start">
+        <Feedback className="mt-6" tone="ok" title="The week ran without anyone pressing start">
           A clock, a pipeline, a pull request and your own product each started work. Two features were built side by side in isolated worktrees, so neither overwrote the other.
         </Feedback>
       )}

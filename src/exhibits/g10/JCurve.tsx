@@ -46,22 +46,19 @@ export default function JCurve({ onComplete }: ExhibitProps) {
   const support = Math.round(supportIndex(levers) * 100);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-2xl text-ivory-dim">
-          Nova has rolled AI out to 400 people. Productivity will dip while people learn new ways of working. What happens next depends on the support around them.
-        </p>
-        <Checklist
-          className="min-w-[16rem]"
-          items={[
-            { label: "Record a curve that recovers above baseline", done: observed.has("recovers") },
-            { label: "Record a curve that never recovers", done: observed.has("plateau-below") },
-          ]}
-        />
-      </div>
+    <div>
+      <Checklist
+        items={[
+          { label: "Record a curve that recovers above baseline", done: observed.has("recovers") },
+          { label: "Record a curve that never recovers", done: observed.has("plateau-below") },
+        ]}
+      />
+      <p className="mt-10 max-w-2xl text-lg text-ivory-dim">
+        Nova has rolled AI out to 400 people, and productivity will dip while they learn. What happens next depends on the support around them.
+      </p>
 
-      <div className="grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <div className="space-y-5 rounded-[14px] border hairline bg-ink-950 p-5">
+      <div className="mt-10 grid gap-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="space-y-6">
           {LEVERS.map((l) => (
             <Slider
               key={l.key}
@@ -86,7 +83,7 @@ export default function JCurve({ onComplete }: ExhibitProps) {
             <p className="eyebrow">Productivity vs pre-AI baseline · 18 months</p>
             <SimLabel kind="illustrative" compact />
           </div>
-          <figure className="rounded-[14px] border hairline bg-ink-950 p-3">
+          <figure>
             <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Productivity curve: dips to ${Math.round(sum.trough)} around month ${sum.troughMonth.toFixed(1)}, ends at ${Math.round(sum.final)} after 18 months. Baseline is 100.`}>
               <defs>
                 <linearGradient id="jc-dawn" x1="0" y1="1" x2="0" y2="0">
@@ -118,7 +115,7 @@ export default function JCurve({ onComplete }: ExhibitProps) {
               <circle cx={x(sum.troughMonth)} cy={y(sum.trough)} r="4" fill="var(--accent)" />
               {sum.breakEvenMonth !== null && <circle cx={x(sum.breakEvenMonth)} cy={y(BASELINE)} r="4" fill="var(--color-ok)" />}
             </svg>
-            <figcaption className="mt-2 grid gap-2 text-sm sm:grid-cols-3">
+            <figcaption className="mt-4 grid gap-2 border-t hairline pt-4 text-sm sm:grid-cols-3">
               <span className="text-ivory-dim">
                 Trough: <span className="font-mono text-ivory">{Math.round(sum.trough)}</span> at month {sum.troughMonth.toFixed(1)}
               </span>
@@ -131,7 +128,7 @@ export default function JCurve({ onComplete }: ExhibitProps) {
             </figcaption>
           </figure>
           {pinned.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-2 text-xs" aria-label="Recorded curves">
+            <ul className="mt-5 flex flex-wrap gap-2 text-xs" aria-label="Recorded curves">
               {pinned.map((p, i) => (
                 <li key={i} className={cn("rounded-full border px-3 py-1", p.outcome === "recovers" ? "border-ok/50 text-ok" : "border-bad/50 text-bad")}>
                   Curve {i + 1}: {p.outcome === "recovers" ? "recovers" : "stuck below baseline"}
@@ -139,7 +136,7 @@ export default function JCurve({ onComplete }: ExhibitProps) {
               ))}
             </ul>
           )}
-          <Feedback className="mt-4" tone={sum.outcome === "recovers" ? "ok" : "bad"} title={sum.outcome === "recovers" ? "The J-curve" : "The dip becomes the destination"}>
+          <Feedback className="mt-6" tone={sum.outcome === "recovers" ? "ok" : "bad"} title={sum.outcome === "recovers" ? "The J-curve" : "The dip becomes the destination"}>
             {sum.outcome === "recovers"
               ? "The dip is real and expected — people are learning and redesigning work. With support, productivity climbs past where it started."
               : "With too little training, leadership and room to experiment, people never get past the awkward phase. Licences alone don't pay back."}

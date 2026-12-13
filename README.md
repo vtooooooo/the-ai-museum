@@ -20,9 +20,9 @@ learn by doing — forty hands-on exhibits, each with a consequence, a revelatio
 - **Varied mechanics**: token prediction, evidence checking, context budgets, sorting, building,
   permission gates, autonomy dials, signal tracing, pilot design, J-curves and more — no two
   exhibits play the same way.
-- **Interactive museum map** (SVG floor plan plus an accessible directory) showing visited,
+- **Interactive museum map** (SVG floor plan; every room is a named, keyboard-reachable link) showing visited,
   in-progress and completed rooms. Nothing is locked; every room is reachable directly by URL.
-- **Explorer Passport**: ten gallery stamps, per-exhibit log, optional name, resume where you
+- **Explorer Passport**: ten gallery stamps and overall progress (exhibit-level progress is still tracked and shown in each gallery), optional name, resume where you
   left off, reset with confirmation. Stored only in `localStorage` (versioned, validated,
   self-repairing); works — without saving — when storage is blocked.
 - **Downloadable souvenir**: a 1200×630 PNG journey card (or completion souvenir when all ten

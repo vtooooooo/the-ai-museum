@@ -83,7 +83,7 @@ export function SortBoard({
           "group flex min-h-11 w-full items-start gap-2 rounded-[10px] border px-3 py-2 text-left text-sm transition-colors cursor-grab active:cursor-grabbing",
           selected === item.id
             ? "border-accent bg-accent-soft text-ivory ring-1 ring-accent"
-            : "border-line bg-ink-850 text-ivory-dim hover:border-ivory-mute hover:text-ivory",
+            : "border-line/70 bg-ink-900/40 text-ivory-dim hover:border-ivory-mute hover:text-ivory",
           v === "ok" && "border-ok/60",
           v === "bad" && "border-bad/60",
         )}
@@ -105,7 +105,7 @@ export function SortBoard({
         {selectedItem ? `${selectedItem.name} selected. Choose a destination.` : ""}
       </div>
       {unplaced.length > 0 && (
-        <div className="rounded-[10px] border border-dashed border-line p-3">
+        <div>
           <p className="eyebrow mb-2">To place ({unplaced.length})</p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{unplaced.map((i) => itemButton(i, false))}</div>
         </div>
@@ -130,8 +130,8 @@ export function SortBoard({
               onDragLeave={() => setOverBin((b) => (b === bin.id ? null : b))}
               onDrop={(e) => onDrop(e, bin.id)}
               className={cn(
-                "flex min-h-32 flex-col rounded-[10px] border bg-ink-900/70 p-3 transition-colors",
-                overBin === bin.id ? "border-accent bg-accent-soft" : "hairline",
+                "flex min-h-32 flex-col rounded-[14px] border border-dashed p-3 transition-colors",
+                overBin === bin.id ? "border-accent bg-accent-soft" : "border-line/70",
               )}
             >
               <div className="mb-2 flex items-start justify-between gap-2">
@@ -149,7 +149,7 @@ export function SortBoard({
                       type="button"
                       onClick={() => onAssign(i.id, null)}
                       aria-label={`Return ${i.name} to the unplaced pile`}
-                      className="flex w-9 shrink-0 items-center justify-center rounded-[10px] border border-line text-ivory-mute hover:text-ivory"
+                      className="flex w-9 shrink-0 items-center justify-center rounded-[10px] text-ivory-mute hover:bg-ivory/[0.04] hover:text-ivory"
                     >
                       <Icon name="cross" size={14} />
                     </button>
@@ -162,10 +162,10 @@ export function SortBoard({
                 disabled={!selected}
                 aria-label={selectedItem ? `Place ${selectedItem.name} in ${bin.name}` : `Select an item to place in ${bin.name}`}
                 className={cn(
-                  "mt-3 min-h-11 rounded-[10px] border border-dashed px-3 text-sm transition-colors",
+                  "mt-3 min-h-11 rounded-full px-3 text-sm transition-colors",
                   selected
-                    ? "border-accent text-accent hover:bg-accent-soft"
-                    : "border-line text-ivory-mute opacity-60",
+                    ? "bg-accent-soft text-accent hover:bg-accent/25"
+                    : "text-ivory-mute",
                 )}
               >
                 {selected ? "Place here" : "Select an item first"}

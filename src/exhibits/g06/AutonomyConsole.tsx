@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checklist } from "@/components/ui/Checklist";
+import { ExhibitPart } from "@/components/ui/ExhibitPart";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { Feedback, StatusPill } from "@/components/ui/Feedback";
 import { SimLabel } from "@/components/ui/SimLabel";
@@ -41,26 +42,22 @@ export default function AutonomyConsole({ onComplete }: ExhibitProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="space-y-2">
-          <p className="text-ivory-dim">
-            The task for tonight: <span className="text-ivory">the invoice tests fail now and then.</span> Configure Atlas, start the run, and read the morning report.
-          </p>
-          <div className="flex flex-wrap gap-2"><SimLabel kind="course" compact /><SimLabel kind="illustrative" compact /></div>
-        </div>
-        <Checklist
-          items={[
-            { label: "Get a run that is genuinely fixed", done: verified },
-            { label: "Answer: allowed vs correct", done: answeredRight },
-          ]}
-        />
-      </div>
+    <div>
+      <Checklist
+        items={[
+          { label: "Get a run that is genuinely fixed", done: verified },
+          { label: "Answer: allowed vs correct", done: answeredRight },
+        ]}
+      />
 
-      {/* Console */}
-      <div className="rounded-[14px] border hairline bg-ink-950 p-4 sm:p-5">
-        <p className="eyebrow mb-3">Overnight console</p>
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <ExhibitPart
+        number={1}
+        title="Set up tonight’s run"
+        intro={<>Tonight&rsquo;s task: <span className="text-ivory">the invoice tests fail now and then.</span> Configure Atlas, start the run, and read the morning report.</>}
+        className="mt-10"
+      >
+        <div className="mb-6 flex flex-wrap gap-3"><SimLabel kind="course" compact /><SimLabel kind="illustrative" compact /></div>
+        <div className="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <ChoiceChips<Mode>
             legend="Permission mode"
             layout="grid"
@@ -68,7 +65,7 @@ export default function AutonomyConsole({ onComplete }: ExhibitProps) {
             onChange={change(setMode)}
             options={(Object.keys(MODES) as Mode[]).map((m) => ({ value: m, label: MODES[m].name, description: MODES[m].summary }))}
           />
-          <div className="space-y-5">
+          <div className="space-y-8">
             <ChoiceChips<Goal>
               legend="Goal"
               layout="stack"
@@ -85,47 +82,48 @@ export default function AutonomyConsole({ onComplete }: ExhibitProps) {
             />
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-3 border-t hairline pt-4">
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <Button variant="primary" icon="play" onClick={launch}>Start the overnight run</Button>
           {mode === "bypass" && <span className="text-sm text-warn">Bypass Permissions runs everything without checks.</span>}
         </div>
-      </div>
 
-      {run && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_14rem]" aria-live="polite">
-          <ol className="relative space-y-3 border-l border-accent/40 pl-5" aria-label="Overnight log">
-            {run.log.map((line, i) => (
-              <li key={i} className="relative font-mono text-sm text-ivory-dim">
-                <span aria-hidden="true" className={cn("absolute -left-[1.6rem] top-1.5 h-2.5 w-2.5 rounded-full", i === run.log.length - 1 ? "bg-accent" : "bg-ink-700 ring-1 ring-accent/50")} />
-                <span className="text-accent">{line.slice(0, 5)}</span>{line.slice(5)}
-              </li>
-            ))}
-          </ol>
-          <div className="space-y-2 rounded-[10px] border hairline p-3">
-            <p className="eyebrow">Morning report</p>
-            <p className="flex items-center justify-between text-sm text-ivory-dim">Allowed to proceed <StatusPill tone={run.authorised ? "ok" : "info"}>{run.authorised ? "Yes" : "No"}</StatusPill></p>
-            <p className="flex items-center justify-between text-sm text-ivory-dim">Actually fixed <StatusPill tone={run.correct ? "ok" : "bad"}>{run.correct ? "Yes" : "No"}</StatusPill></p>
+        {run && (
+          <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] animate-rise" aria-live="polite">
+            <ol className="relative space-y-3 border-l border-accent/40 pl-5" aria-label="Overnight log">
+              {run.log.map((line, i) => (
+                <li key={i} className="relative font-mono text-sm text-ivory-dim">
+                  <span aria-hidden="true" className={cn("absolute -left-[1.6rem] top-1.5 h-2.5 w-2.5 rounded-full", i === run.log.length - 1 ? "bg-accent" : "bg-ink-700 ring-1 ring-accent/50")} />
+                  <span className="text-accent">{line.slice(0, 5)}</span>{line.slice(5)}
+                </li>
+              ))}
+            </ol>
+            <div className="space-y-3">
+              <p className="eyebrow">Morning report</p>
+              <p className="flex items-center justify-between gap-3 text-sm text-ivory-dim">Allowed to proceed <StatusPill tone={run.authorised ? "ok" : "info"}>{run.authorised ? "Yes" : "No"}</StatusPill></p>
+              <p className="flex items-center justify-between gap-3 text-sm text-ivory-dim">Actually fixed <StatusPill tone={run.correct ? "ok" : "bad"}>{run.correct ? "Yes" : "No"}</StatusPill></p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {run && (
-        <Feedback
-          tone={run.outcome === "verified" ? "ok" : run.outcome === "risky-verified" || run.outcome === "plan-only" || run.outcome === "stalled" ? "warn" : "bad"}
-          title={{
-            stalled: "Stalled overnight",
-            "plan-only": "A plan, not a fix",
-            "false-success": "“Fixed” — but not really",
-            verified: "Verified fix",
-            "risky-verified": "Verified — with no safety net",
-          }[run.outcome]}
-        >
-          {run.summary}
-        </Feedback>
-      )}
+        {run && (
+          <Feedback
+            className="mt-8"
+            tone={run.outcome === "verified" ? "ok" : run.outcome === "risky-verified" || run.outcome === "plan-only" || run.outcome === "stalled" ? "warn" : "bad"}
+            title={{
+              stalled: "Stalled overnight",
+              "plan-only": "A plan, not a fix",
+              "false-success": "“Fixed” — but not really",
+              verified: "Verified fix",
+              "risky-verified": "Verified — with no safety net",
+            }[run.outcome]}
+          >
+            {run.summary}
+          </Feedback>
+        )}
+      </ExhibitPart>
 
-      {(sawFalseSuccess || verified) && (
-        <div className="space-y-3 rounded-[14px] border hairline p-4 sm:p-5">
+      <ExhibitPart number={2} title="Allowed, or correct?" ready={sawFalseSuccess || verified}>
+        <div className="max-w-3xl space-y-6">
           <ChoiceChips<Answer>
             legend={DISTINCTION.question}
             layout="stack"
@@ -133,7 +131,7 @@ export default function AutonomyConsole({ onComplete }: ExhibitProps) {
             onChange={(v) => { setAnswer(v); setChecked(false); }}
             options={DISTINCTION.options.map((o) => ({ value: o.value, label: o.label }))}
           />
-          <Button variant="secondary" disabled={!answer} onClick={() => setChecked(true)}>Check answer</Button>
+          <Button variant="primary" disabled={!answer} onClick={() => setChecked(true)}>Check answer</Button>
           {checked && (
             <Feedback tone={answeredRight ? "ok" : "bad"} title={answeredRight ? "Allowed ≠ correct" : "Not quite"}>
               {answeredRight
@@ -142,7 +140,7 @@ export default function AutonomyConsole({ onComplete }: ExhibitProps) {
             </Feedback>
           )}
         </div>
-      )}
+      </ExhibitPart>
     </div>
   );
 }

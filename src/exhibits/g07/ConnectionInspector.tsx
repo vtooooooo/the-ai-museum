@@ -36,19 +36,18 @@ export default function ConnectionInspector({ onComplete }: ExhibitProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="space-y-2">
-          <p className="text-ivory-dim">Before Nova&rsquo;s inventory server goes live, test it in the inspector. Make it succeed — and make it fail in three different ways.</p>
-          <div className="flex flex-wrap gap-2"><SimLabel kind="course" compact /><SimLabel kind="fictional" compact /></div>
-        </div>
-        <Checklist items={REQUIRED.map((o) => ({ label: OUTCOME_NAMES[o], done: seen.includes(o) }))} />
+    <div>
+      <Checklist items={REQUIRED.map((o) => ({ label: OUTCOME_NAMES[o], done: seen.includes(o) }))} />
+
+      <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3">
+        <p className="max-w-2xl text-lg text-ivory-dim">Before Nova&rsquo;s inventory server goes live, test it. Make it succeed — and make it fail in three different ways.</p>
+        <div className="flex flex-wrap gap-3"><SimLabel kind="course" compact /><SimLabel kind="fictional" compact /></div>
       </div>
 
-      <div className="grid gap-4 rounded-[14px] border hairline bg-ink-950 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="eyebrow">Inspector · inventory server</p>
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-xl text-ivory">Inspector · inventory server</h3>
             <StatusPill tone="ok">connected</StatusPill>
           </div>
           <ChoiceChips<Panel>
@@ -108,7 +107,7 @@ export default function ConnectionInspector({ onComplete }: ExhibitProps) {
           )}
         </div>
 
-        <div className="space-y-3" aria-live="polite">
+        <div className="min-w-0 space-y-3 border-line/70 lg:border-l lg:pl-10" aria-live="polite">
           <p className="eyebrow">Response</p>
           {result ? (
             <>
@@ -123,12 +122,12 @@ export default function ConnectionInspector({ onComplete }: ExhibitProps) {
       </div>
 
       {isInspectorComplete(seen) && (
-        <Feedback tone="ok" title="Four outcomes, four lessons">
+        <Feedback className="mt-10" tone="ok" title="Four outcomes, four lessons">
           The schema caught a wrong type, the server reported missing data honestly, and permissions stopped a valid call that wasn&rsquo;t allowed. Now you know how this server behaves before a model ever relies on it.
         </Feedback>
       )}
 
-      <Disclosure summary="Look at the code behind this server">
+      <Disclosure className="mt-12" summary="Look at the code behind this server">
         <div className="space-y-3">
           <SimLabel kind="course" compact />
           <p className="text-sm text-ivory-dim">Course-style Python: decorators turn functions into tools, resources and prompts; type hints and Field descriptions become the input schema you just tested.</p>

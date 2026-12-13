@@ -51,6 +51,19 @@ These statements come from the course summaries. They describe products that cha
 | Pilot cohort "at least 15 developers"; 30-day activation phases | G09-e2 (presented as course guidance, not a universal rule) |
 | Adoption phase timelines (Months 1–2, 2–6, 6+) | G10-e3 |
 
+## Homepage timeline — "The Evolution of Intelligence"
+
+Data in `src/content/timeline.ts`; references are shown on the About page under "Sources & references".
+
+| Milestone | Source |
+| --- | --- |
+| 1950 — Turing asks "Can machines think?" | A. M. Turing, "Computing Machinery and Intelligence", *Mind* 59 (236), 1950, pp. 433–460 — https://doi.org/10.1093/mind/LIX.236.433 |
+| 1956 — Dartmouth workshop; "artificial intelligence" becomes a field | McCarthy, Minsky, Rochester & Shannon, proposal of 31 Aug 1955, reprinted in *AI Magazine* 27 (4), 2006 — https://ojs.aaai.org/index.php/aimagazine/article/view/1904 |
+| 1997 — Deep Blue defeats reigning world champion Garry Kasparov (11 May 1997, 3½–2½) | IBM Heritage, "Deep Blue" — https://www.ibm.com/history/deep-blue |
+| 2017 — The Transformer | Vaswani et al., "Attention Is All You Need", NeurIPS 2017 — https://arxiv.org/abs/1706.03762 |
+| 2022 — Generative AI widely available (ChatGPT public release, 30 Nov 2022) | History.com, "ChatGPT is released" — https://www.history.com/this-day-in-history/november-30/chatgpt-released-openai |
+| Today — the agentic era | Course material (Forward Deployed Engineer pathway); described as a current direction, not a dated event |
+
 ## Creator attribution
 
-Set the creator's display name and link in `src/content/site.ts` (`creator`). The About page and souvenir read it from there.
+`src/content/site.ts` (`creator`, `repository`, `copyright`) feeds the footer, About page and souvenir.

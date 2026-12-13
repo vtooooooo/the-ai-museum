@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checklist } from "@/components/ui/Checklist";
+import { ExhibitPart } from "@/components/ui/ExhibitPart";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { Feedback } from "@/components/ui/Feedback";
 import { Meter } from "@/components/ui/Meter";
@@ -52,80 +53,86 @@ export default function MemoryBoard({ onComplete }: ExhibitProps) {
   const pinnedNotes = NOTES.filter((n) => pinned.includes(n.id));
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="mb-part1" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_15rem]">
-        <div>
-          <h3 id="mb-part1" className="font-display text-2xl text-ivory">Part 1 · Pin the project board</h3>
-          <p className="mt-1 text-sm text-ivory-dim">Alex&rsquo;s notes. Pin what Atlas should know at the start of every session; discard the rest.</p>
-          <ul className="mt-4 space-y-2">
-            {undecided.map((n) => (
-              <li key={n.id} className="rounded-[10px] border border-line bg-ink-850 p-3">
-                <p className="text-sm text-ivory">{n.text}</p>
-                <div className="mt-2 flex gap-2">
-                  <Button size="sm" variant="secondary" icon="plus" onClick={() => pin(n.id)} aria-label={`Pin: ${n.text}`}>Pin</Button>
-                  <Button size="sm" variant="ghost" icon="cross" onClick={() => reject(n.id)} aria-label={`Discard: ${n.text}`}>Discard</Button>
-                </div>
-              </li>
-            ))}
-            {undecided.length === 0 && <li className="text-sm text-ivory-mute">Every note has been sorted.</li>}
-          </ul>
-          {rejected.length > 0 && (
-            <p className="mt-3 text-xs text-ivory-mute">
-              Discarded: {NOTES.filter((n) => rejected.includes(n.id)).map((n) => (
-                <button key={n.id} type="button" className="mr-2 underline underline-offset-2 hover:text-ivory" onClick={() => unpin(n.id)}>{n.text.slice(0, 24)}…</button>
+    <div>
+      <Checklist
+        items={[
+          { label: "Pin at least four useful notes", done: board.goodPinned >= 4 },
+          { label: "Keep vague and noisy notes off", done: board.badPinned.length === 0 && pinned.length > 0 },
+          { label: "Compact the session", done: session.compacted },
+          { label: "Start a fresh session", done: session.cleared },
+        ]}
+      />
+
+      <ExhibitPart
+        number={1}
+        title="Pin the project board"
+        intro="Alex’s notes. Pin what Atlas should know at the start of every session; discard the rest."
+        className="mt-10"
+      >
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div>
+            <ul className="divide-y divide-line/60">
+              {undecided.map((n) => (
+                <li key={n.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0">
+                  <p className="min-w-0 basis-full text-ivory sm:basis-auto sm:flex-1">{n.text}</p>
+                  <div className="flex gap-2">
+                    <Button variant="secondary" icon="plus" onClick={() => pin(n.id)} aria-label={`Pin: ${n.text}`}>Pin</Button>
+                    <Button variant="quiet" icon="cross" onClick={() => reject(n.id)} aria-label={`Discard: ${n.text}`}>Discard</Button>
+                  </div>
+                </li>
               ))}
-            </p>
-          )}
-        </div>
-
-        {/* The cork board */}
-        <div className="rounded-[14px] border-2 border-accent/40 bg-accent-soft p-4">
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-sm text-accent">CLAUDE.md</p>
-            <span className="font-mono text-xs text-ivory-mute">{board.lines} line{board.lines === 1 ? "" : "s"}</span>
+              {undecided.length === 0 && <li className="py-3 text-ivory-mute">Every note has been sorted.</li>}
+            </ul>
+            {rejected.length > 0 && (
+              <p className="mt-4 text-xs text-ivory-mute">
+                Discarded (select to bring back):{" "}
+                {NOTES.filter((n) => rejected.includes(n.id)).map((n) => (
+                  <button key={n.id} type="button" className="mr-2 underline underline-offset-2 hover:text-ivory" onClick={() => unpin(n.id)}>{n.text.slice(0, 24)}…</button>
+                ))}
+              </p>
+            )}
           </div>
-          <ul className="mt-3 space-y-2" aria-label="Pinned project instructions">
-            {pinnedNotes.map((n, i) => (
-              <li key={n.id} className={cn("relative rounded-[6px] bg-ink-900 p-3 text-sm text-ivory shadow-sm", i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]", !n.good && "border border-bad/60")}>
-                <span aria-hidden="true" className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-accent" />
-                {n.text}
-                <p className={cn("mt-1 text-xs", n.good ? "text-ivory-mute" : "text-bad")}>{n.why}</p>
-                <button type="button" onClick={() => unpin(n.id)} className="mt-1 text-xs text-ivory-mute underline underline-offset-2 hover:text-ivory" aria-label={`Unpin: ${n.text}`}>Unpin</button>
-              </li>
-            ))}
-            {pinnedNotes.length === 0 && <li className="text-sm text-ivory-mute">Nothing pinned yet.</li>}
-          </ul>
+
+          {/* The board: the one object on the table */}
+          <div className="self-start rounded-[6px] bg-ivory/[0.045] p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:p-8 lg:sticky lg:top-24">
+            <div className="flex items-center justify-between">
+              <p className="font-mono text-sm text-accent">CLAUDE.md</p>
+              <span className="font-mono text-xs text-ivory-mute">{board.lines} line{board.lines === 1 ? "" : "s"}</span>
+            </div>
+            <ul className="mt-4 divide-y divide-line/50" aria-label="Pinned project instructions">
+              {pinnedNotes.map((n) => (
+                <li key={n.id} className={cn("py-3 text-sm", !n.good && "border-l-2 border-bad/70 pl-3")}>
+                  <p className="font-mono text-ivory">{n.text}</p>
+                  <p className={cn("mt-1 text-xs", n.good ? "text-ivory-mute" : "text-bad")}>{n.why}</p>
+                  <button type="button" onClick={() => unpin(n.id)} className="mt-1 inline-flex min-h-8 items-center text-xs text-ivory-mute underline underline-offset-2 hover:text-ivory" aria-label={`Unpin: ${n.text}`}>Unpin</button>
+                </li>
+              ))}
+              {pinnedNotes.length === 0 && <li className="py-3 text-sm text-ivory-mute">Nothing pinned yet.</li>}
+            </ul>
+          </div>
         </div>
 
-        <aside className="space-y-4">
-          <Checklist
-            items={[
-              { label: "Pin at least four useful notes", done: board.goodPinned >= 4 },
-              { label: "Keep vague and noisy notes off", done: board.badPinned.length === 0 && pinned.length > 0 },
-              { label: "Compact the session", done: session.compacted },
-              { label: "Start a fresh session", done: session.cleared },
-            ]}
-          />
-          {board.badPinned.length > 0 && (
-            <Feedback tone="bad" title="The board has noise on it">Unpin anything vague, irrelevant or bulky. Instructions should be concise, specific and checkable.</Feedback>
-          )}
-          {board.clean && <Feedback tone="ok" title="A clean board">Concise, specific, verifiable — and loaded in every session.</Feedback>}
-        </aside>
-      </section>
+        {board.badPinned.length > 0 && (
+          <Feedback className="mt-8" tone="bad" title="The board has noise on it">Unpin anything vague, irrelevant or bulky. Instructions should be concise, specific and checkable.</Feedback>
+        )}
+        {board.clean && <Feedback className="mt-8" tone="ok" title="A clean board">Concise, specific, verifiable — and loaded in every session.</Feedback>}
+      </ExhibitPart>
 
-      <section aria-labelledby="mb-part2" className="border-t hairline pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 id="mb-part2" className="font-display text-2xl text-ivory">Part 2 · Keep a long session healthy</h3>
-          <SimLabel kind="course" compact />
-        </div>
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="space-y-4 rounded-[14px] border hairline bg-ink-950 p-5">
+      <ExhibitPart
+        number={2}
+        title="Keep a long session healthy"
+        intro="Keep working until the session fills, then check, compact and clear it."
+        ready={board.clean}
+      >
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="space-y-6">
+            <div className="flex justify-end"><SimLabel kind="course" compact /></div>
             <Meter label="Context used" value={session.used} max={100} valueText={`${session.used}%`} tone={level === "ok" ? "accent" : level === "warn" ? "warn" : "bad"} />
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="secondary" icon="play" onClick={() => { setSession((s) => work(s)); setLast("work"); }}>Keep working</Button>
-              <Button size="sm" variant="ghost" onClick={() => setLast("context")}><span className="font-mono">/context</span></Button>
-              <Button size="sm" variant="ghost" onClick={() => { setSession((s) => compact(s, focus)); setLast("compact"); }}><span className="font-mono">/compact</span></Button>
-              <Button size="sm" variant="ghost" onClick={() => { setSession((s) => clear(s)); setLast("clear"); }}><span className="font-mono">/clear</span></Button>
+              <Button variant="secondary" icon="play" onClick={() => { setSession((s) => work(s)); setLast("work"); }}>Keep working</Button>
+              <Button variant="ghost" onClick={() => setLast("context")}><span className="font-mono">/context</span></Button>
+              <Button variant="ghost" onClick={() => { setSession((s) => compact(s, focus)); setLast("compact"); }}><span className="font-mono">/compact</span></Button>
+              <Button variant="ghost" onClick={() => { setSession((s) => clear(s)); setLast("clear"); }}><span className="font-mono">/clear</span></Button>
             </div>
             <ChoiceChips<CompactFocus>
               legend="Compaction focus"
@@ -157,18 +164,18 @@ export default function MemoryBoard({ onComplete }: ExhibitProps) {
               )}
             </div>
           </div>
-          <div className="rounded-[14px] border hairline p-5">
-            <p className="eyebrow">What Atlas has in mind right now</p>
-            <p className="mt-3 text-xs text-ivory-mute">Always loaded</p>
+          <div className="border-line/70 lg:border-l lg:pl-8">
+            <p className="eyebrow">In Atlas&rsquo;s mind now</p>
+            <p className="mt-4 text-xs text-ivory-mute">Always loaded</p>
             <p className="font-mono text-sm text-accent">CLAUDE.md · {pinnedNotes.length} notes</p>
-            <p className="mt-3 text-xs text-ivory-mute">This conversation</p>
+            <p className="mt-4 text-xs text-ivory-mute">This conversation</p>
             <ul className="mt-1 space-y-1 text-sm text-ivory-dim">
               {session.remembers.map((r) => <li key={r}>· {r}</li>)}
               {session.remembers.length === 0 && <li className="text-ivory-mute">Nothing yet — press “Keep working”.</li>}
             </ul>
           </div>
         </div>
-      </section>
+      </ExhibitPart>
     </div>
   );
 }

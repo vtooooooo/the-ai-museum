@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Checklist, Feedback, Icon, Toggle } from "@/components/ui";
+import { Button, Checklist, ExhibitPart, Feedback, Icon, Toggle } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useCompletion } from "@/lib/useCompletion";
 import { failuresFor, isHandoffComplete, judgePack, KIT, PACK_DOCS, type KitItem } from "@/sim/g09/handoff";
@@ -24,24 +24,20 @@ export default function HandoffChallenge({ onComplete }: ExhibitProps) {
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
   return (
-    <div className="space-y-12">
-      <section aria-labelledby="hc-part1">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h3 id="hc-part1" className="font-display text-2xl text-ivory">Part 1 · Pack the handoff kit</h3>
-            <p className="mt-1 max-w-2xl text-ivory-dim">
-              Your engagement ends Friday. Nova must succeed without you. Pack what they&rsquo;ll need — then fast-forward six months.
-            </p>
-          </div>
-          <Checklist
-            className="min-w-[16rem]"
-            items={[
-              { label: "Six months with no failure modes", done: kitClean },
-              { label: "Delivery Plan Pack assembled", done: packCorrect },
-            ]}
-          />
-        </div>
-        <div className="mt-6 grid gap-2 md:grid-cols-2">
+    <div>
+      <Checklist
+        items={[
+          { label: "Six months with no failure modes", done: kitClean },
+          { label: "Delivery Plan Pack assembled", done: packCorrect },
+        ]}
+      />
+      <ExhibitPart
+        number={1}
+        title="Pack the handoff kit"
+        intro="Your engagement ends Friday and Nova must succeed without you. Pack what they’ll need, then fast-forward six months."
+        className="mt-10"
+      >
+        <div className="grid gap-x-8 gap-y-1 md:grid-cols-2">
           {KIT.map((k) => (
             <Toggle
               key={k.id}
@@ -53,7 +49,7 @@ export default function HandoffChallenge({ onComplete }: ExhibitProps) {
             />
           ))}
         </div>
-        <Button className="mt-5" variant="primary" icon="play" onClick={() => {
+        <Button className="mt-8" variant="primary" icon="play" onClick={() => {
           setSimulated(packed);
           setFailures(failuresFor(packed));
         }}>
@@ -61,12 +57,12 @@ export default function HandoffChallenge({ onComplete }: ExhibitProps) {
         </Button>
 
         {failures && simulated && (
-          <div className="mt-6" aria-live="polite">
-            <ol className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="mt-10" aria-live="polite">
+            <ol className="grid gap-x-6 gap-y-6 sm:grid-cols-3 xl:grid-cols-6">
               {MONTHS.map((m) => {
                 const here = failures.filter((f) => f.month === m);
                 return (
-                  <li key={m} className={cn("rounded-[10px] border p-3", here.length ? "border-bad/50 bg-bad/5" : "border-ok/30 bg-ink-950")}>
+                  <li key={m} className={cn("border-t-2 pt-3", here.length ? "border-bad/70" : "border-ok/40")}>
                     <p className="eyebrow">Month {m}</p>
                     {here.length ? (
                       <ul className="mt-2 space-y-2">
@@ -88,19 +84,22 @@ export default function HandoffChallenge({ onComplete }: ExhibitProps) {
                 );
               })}
             </ol>
-            <Feedback className="mt-4" tone={failures.length ? "bad" : "ok"} title={failures.length ? `${failures.length} failure mode${failures.length === 1 ? "" : "s"} appeared` : "Nova runs it without you."}>
+            <Feedback className="mt-8" tone={failures.length ? "bad" : "ok"} title={failures.length ? `${failures.length} failure mode${failures.length === 1 ? "" : "s"} appeared` : "Nova runs it without you."}>
               {failures.length
                 ? "Each failure traces back to something missing from the kit — or something that kept Nova dependent. Repack and run it again."
                 : "Documentation, Skills, evidence, a champion and an owner for CLAUDE.md: the capability now lives inside Nova."}
             </Feedback>
           </div>
         )}
-      </section>
+      </ExhibitPart>
 
-      <section aria-labelledby="hc-part2" className="border-t hairline pt-8">
-        <h3 id="hc-part2" className="font-display text-2xl text-ivory">Part 2 · The Delivery Plan Pack</h3>
-        <p className="mt-1 max-w-2xl text-ivory-dim">Sarah wants the engagement in one folder: the four parts that let the next team repeat it. Choose exactly those.</p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <ExhibitPart
+        number={2}
+        title="The Delivery Plan Pack"
+        intro="Sarah wants the engagement in one folder: the four parts that let the next team repeat it. Choose exactly those."
+        ready={kitClean}
+      >
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {PACK_DOCS.map((d) => {
             const on = docs.includes(d.id);
             return (
@@ -113,22 +112,24 @@ export default function HandoffChallenge({ onComplete }: ExhibitProps) {
                   setPackChecked(false);
                 }}
                 className={cn(
-                  "relative min-h-24 rounded-[4px_14px_14px_14px] border p-4 pt-5 text-left transition-colors",
-                  on ? "border-accent bg-accent-soft" : "border-line bg-ink-850 hover:border-ivory-mute",
+                  "relative min-h-24 rounded-[14px] border p-4 text-left transition-colors",
+                  on ? "border-accent bg-accent-soft" : "border-line/70 hover:border-ivory-mute hover:bg-ivory/[0.03]",
                 )}
               >
-                <span aria-hidden className={cn("absolute -top-2 left-0 h-2 w-16 rounded-t-[4px] border border-b-0", on ? "border-accent bg-accent-soft" : "border-line bg-ink-850")} />
-                <span className="block font-display text-lg text-ivory">{d.label}</span>
+                <span className="flex items-start justify-between gap-2 font-display text-lg text-ivory">
+                  {d.label}
+                  {on && <Icon name="check" className="mt-1 shrink-0 text-accent" />}
+                </span>
                 <span className="mt-1 block text-xs text-ivory-mute">{d.detail}</span>
               </button>
             );
           })}
         </div>
-        <Button className="mt-5" variant="primary" disabled={docs.length === 0} onClick={() => setPackChecked(true)}>
+        <Button className="mt-8" variant="primary" disabled={docs.length === 0} onClick={() => setPackChecked(true)}>
           Assemble the pack
         </Button>
         {packChecked && (
-          <Feedback className="mt-4" tone={pack.correct ? "ok" : "bad"} title={pack.correct ? "Qualification · Pilot design · ROI scorecard · Champion plan" : "Not the pack Sarah needs"}>
+          <Feedback className="mt-6" tone={pack.correct ? "ok" : "bad"} title={pack.correct ? "Qualification · Pilot design · ROI scorecard · Champion plan" : "Not the pack Sarah needs"}>
             {pack.correct
               ? "Why this use case, how the pilot ran, what it proved, and who keeps it going. Enough for another team to do it again."
               : pack.extra.length
@@ -136,7 +137,7 @@ export default function HandoffChallenge({ onComplete }: ExhibitProps) {
                 : `${pack.missing.length} part${pack.missing.length === 1 ? " is" : "s are"} missing.`}
           </Feedback>
         )}
-      </section>
+      </ExhibitPart>
     </div>
   );
 }

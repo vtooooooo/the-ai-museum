@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "@/content/catalog";
 import { cn } from "@/lib/cn";
-import { completedExhibitCount, isExhibitComplete, overallProgress, stampDate } from "@/lib/progress/derive";
+import { completedExhibitCount, overallProgress, stampDate } from "@/lib/progress/derive";
 import { MAX_NAME_LENGTH } from "@/lib/progress/schema";
 import { getProgressStore } from "@/lib/progress/store";
 import { progressActions, useHydrated, useProgress } from "@/lib/progress/hooks";
@@ -43,7 +43,7 @@ export function Passport({ catalog }: { catalog: Catalog }) {
           </p>
           <NameField key={hydrated ? "client" : "ssr"} initial={hydrated ? progress.visitorName : ""} ready={hydrated} />
         </div>
-        <div className="flex items-center gap-5 rounded-[16px] border hairline bg-ink-900/70 p-6" aria-live="polite">
+        <div className="flex items-center gap-5" aria-live="polite">
           <ProgressRing percent={hydrated ? percent : 0} />
           <dl className="space-y-1 text-sm">
             <div><dt className="inline text-ivory-mute">Exhibits </dt><dd className="inline font-mono text-ivory" data-testid="passport-exhibits">{hydrated ? exhibitsDone : 0} / {exhibitsTotal}</dd></div>
@@ -82,39 +82,6 @@ export function Passport({ catalog }: { catalog: Catalog }) {
                       </Link>
                       <p className="mt-2 text-sm text-ivory">{g.title}</p>
                       <p className="text-xs text-ivory-mute">{date !== null ? `“${g.stamp.motto}”` : `${done} of 4 exhibits`}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Exhibit log */}
-      <section aria-labelledby="log-title">
-        <h2 id="log-title" className="font-display text-3xl text-ivory">Exhibit log</h2>
-        <p className="mt-1 text-sm text-ivory-mute">Revisit anything — completed exhibits can be replayed at any time.</p>
-        <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
-          {catalog.galleries.map((g) => (
-            <div key={g.id} style={{ ["--accent" as string]: g.accent }}>
-              <h3 className="flex items-baseline gap-2 border-b hairline pb-2">
-                <span className="font-mono text-xs text-accent">{String(g.number).padStart(2, "0")}</span>
-                <Link href={g.href} className="font-display text-lg text-ivory hover:underline underline-offset-4">{g.title}</Link>
-              </h3>
-              <ul className="mt-2 space-y-1">
-                {g.exhibits.map((e) => {
-                  const done = hydrated && isExhibitComplete(progress, e.id);
-                  const visited = hydrated && !!progress.exhibits[e.id];
-                  return (
-                    <li key={e.id}>
-                      <Link href={e.href} className="flex items-center gap-3 rounded-md py-1 text-sm text-ivory-dim hover:text-ivory" data-log-exhibit={e.id} data-done={done}>
-                        <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", done ? "border-accent bg-accent text-ink-950" : visited ? "border-accent/70" : "border-line")}>
-                          {done && <Icon name="check" size={12} />}
-                        </span>
-                        <span className="flex-1">{e.title}</span>
-                        <span className="text-xs text-ivory-mute">{done ? "Replay" : visited ? "Continue" : "Visit"}</span>
-                      </Link>
                     </li>
                   );
                 })}
@@ -235,7 +202,7 @@ function Souvenir({ catalog, complete }: { catalog: Catalog; complete: boolean }
   }
 
   return (
-    <section aria-labelledby="souvenir-title" className="rounded-[18px] border hairline bg-ink-900/60 p-6 sm:p-10">
+    <section aria-labelledby="souvenir-title" className="border-t hairline pt-12">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-center">
         <div>
           <p className="eyebrow">Souvenir</p>
