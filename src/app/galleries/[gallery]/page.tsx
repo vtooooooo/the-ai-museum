@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/chrome/Breadcrumbs";
-import { AtlasOrb } from "@/components/museum/AtlasOrb";
 import { ExhibitPath } from "@/components/museum/ExhibitPath";
 import { GalleryStamp } from "@/components/museum/GalleryStamp";
 import { GalleryTheme } from "@/components/museum/GalleryTheme";
 import { GalleryVisit } from "@/components/museum/GalleryVisit";
 import { Motif } from "@/components/museum/Motif";
-import { StoryScene } from "@/components/museum/StoryScene";
+import { Encounter } from "@/components/museum/Encounter";
 import { ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { exhibitPath, GALLERIES, galleryPath, getGalleryBySlug, getWing, nextGallery, previousGallery, wingPath } from "@/content";
 
 export const dynamicParams = false;
@@ -30,116 +29,87 @@ export default async function GalleryPage({ params }: { params: Promise<{ galler
   const wing = getWing(gallery.wingId);
   const next = nextGallery(gallery);
   const prev = previousGallery(gallery);
+  const first = gallery.exhibits[0];
 
   return (
     <GalleryTheme accent={gallery.accent}>
       <GalleryVisit id={gallery.id} />
-      {/* Arrival */}
+      {/* Arrive */}
       <section className="relative overflow-hidden">
         <Motif
           id={gallery.motif}
-          className="pointer-events-none absolute -right-24 -top-10 h-[34rem] w-[34rem] text-accent opacity-[0.22] sm:-right-10 lg:right-10"
+          className="pointer-events-none absolute -right-32 top-0 h-[36rem] w-[36rem] text-accent opacity-[0.16] sm:-right-16 lg:right-0"
         />
-        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-10">
-          <Breadcrumbs
-            items={[
-              { href: "/map", label: "Map" },
-              { href: wingPath(wing.id), label: `Wing ${wing.numeral} · ${wing.name}` },
-              { label: gallery.title },
-            ]}
-          />
-          <p className="eyebrow mt-12">Gallery {String(gallery.number).padStart(2, "0")} · {gallery.source}</p>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.6rem,6vw,5.4rem)] leading-[0.98] text-ivory">
-            {gallery.title}
-          </h1>
-          <p className="mt-5 max-w-2xl font-display text-xl italic text-accent">{gallery.atmosphere}</p>
-          <p className="mt-6 max-w-2xl text-lg text-ivory-dim">{gallery.arrival}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <ButtonLink href={exhibitPath(gallery.exhibits[0])} variant="primary" size="lg" iconRight="arrow-right">
-              Begin with exhibit 01
-            </ButtonLink>
-            <a href="#exhibits" className="text-sm text-ivory-dim underline-offset-4 hover:text-ivory hover:underline">
-              See all four exhibits
-            </a>
-          </div>
+        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6">
+          <nav aria-label="Location" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ivory-mute">
+            <Link href="/map" className="inline-flex items-center gap-1.5 hover:text-ivory">
+              <Icon name="arrow-left" size={14} /> Museum map
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href={wingPath(wing.id)} className="hover:text-ivory">
+              Wing {wing.numeral} · {wing.name}
+            </Link>
+          </nav>
+          <p className="eyebrow mt-20 sm:mt-24">Gallery {String(gallery.number).padStart(2, "0")}</p>
+          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.8rem,7vw,6rem)] leading-[0.95] text-ivory">{gallery.title}</h1>
+          <p className="mt-6 max-w-2xl font-display text-2xl italic leading-snug text-accent">{gallery.atmosphere}</p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6">
-        {/* Story */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
-          <StoryScene galleryId={gallery.id} setting={gallery.story.setting} lines={gallery.story.lines} atlasLevel={gallery.atlas.level} />
-          <aside className="flex items-start gap-4 rounded-[14px] border hairline bg-ink-900/60 p-5 lg:flex-col">
-            <AtlasOrb level={gallery.atlas.level} size={84} />
-            <div>
-              <p className="eyebrow">Atlas · level {gallery.atlas.level} of 10</p>
-              <p className="mt-2 text-sm text-ivory-dim">{gallery.atlas.capability}</p>
-              <p className="mt-2 text-xs text-ivory-mute">Atlas is a fictional AI companion — not conscious, not human, not always right.</p>
-            </div>
-          </aside>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        {/* Encounter */}
+        <Encounter setting={gallery.story.setting} lines={gallery.story.lines} atlasLevel={gallery.atlas.level} />
+
+        <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <ButtonLink href={exhibitPath(first)} variant="primary" size="lg" iconRight="arrow-right">
+            Enter the first exhibit
+          </ButtonLink>
+          <p className="max-w-md text-sm text-ivory-mute">{gallery.arrival}</p>
         </div>
 
-        {/* Exhibits */}
-        <section id="exhibits" aria-labelledby="exhibits-title" className="scroll-mt-24">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Discovery · Interaction · Revelation</p>
-              <h2 id="exhibits-title" className="mt-2 font-display text-3xl text-ivory sm:text-4xl">
-                Four exhibits
-              </h2>
-            </div>
-            <p className="max-w-md text-sm text-ivory-mute">Walk them in order or jump to any one. Each takes a few minutes.</p>
-          </div>
+        {/* The four rooms */}
+        <section aria-labelledby="exhibits-title" className="mt-28">
+          <h2 id="exhibits-title" className="eyebrow mb-2">
+            Four exhibits · visit in any order
+          </h2>
           <ExhibitPath
-            exhibits={gallery.exhibits.map((e) => ({
-              id: e.id,
-              number: e.number,
-              title: e.title,
-              kicker: e.kicker,
-              mechanic: e.mechanic,
-              href: exhibitPath(e),
-            }))}
+            exhibits={gallery.exhibits.map((e) => ({ id: e.id, number: e.number, title: e.title, kicker: e.kicker, href: exhibitPath(e) }))}
           />
         </section>
 
-        {/* Reflection + souvenir */}
-        <section aria-labelledby="reflect-title" className="grid gap-8 rounded-[16px] border hairline bg-ink-900/60 p-6 sm:p-10 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow">What this gallery teaches</p>
-            <h2 id="reflect-title" className="mt-2 font-display text-2xl leading-snug text-ivory sm:text-3xl">
-              {gallery.learningOutcome}
-            </h2>
-            <p className="mt-6 eyebrow">Reflection</p>
-            <p className="mt-2 text-ivory-dim">{gallery.reflection}</p>
-          </div>
-          <div className="flex items-center lg:justify-end">
-            <GalleryStamp gallery={gallery} />
-          </div>
+        {/* Stamp + onward */}
+        <section aria-label="Gallery progress" className="mt-20 flex flex-wrap items-center justify-between gap-10 border-t hairline pt-10">
+          <GalleryStamp gallery={gallery} />
+          <p className="max-w-md font-display text-lg italic text-ivory-dim">{gallery.learningOutcome}</p>
         </section>
 
-        {/* Exploration */}
-        <nav aria-label="Continue exploring" className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
-          <p className="max-w-2xl font-display text-xl italic text-ivory-dim">{gallery.onward}</p>
-          <div className="flex flex-wrap gap-3">
+        <nav aria-label="Other galleries" className="mt-16 grid gap-6 border-t hairline pt-8 sm:grid-cols-2">
+          <div>
             {prev && (
-              <ButtonLink href={galleryPath(prev)} variant="ghost" icon="arrow-left">
-                {prev.title}
-              </ButtonLink>
-            )}
-            {next ? (
-              <ButtonLink href={galleryPath(next)} variant="primary" iconRight="arrow-right">
-                Next: {next.title}
-              </ButtonLink>
-            ) : (
-              <ButtonLink href="/passport" variant="primary" iconRight="arrow-right">
-                Collect your souvenir
-              </ButtonLink>
+              <Link href={galleryPath(prev)} className="group block">
+                <span className="eyebrow inline-flex items-center gap-1.5">
+                  <Icon name="arrow-left" size={13} /> Gallery {String(prev.number).padStart(2, "0")}
+                </span>
+                <span className="mt-1 block font-display text-xl text-ivory-dim group-hover:text-ivory">{prev.title}</span>
+              </Link>
             )}
           </div>
+          {next ? (
+            <Link href={galleryPath(next)} className="group block sm:text-right">
+              <span className="eyebrow inline-flex items-center gap-1.5 text-accent">
+                Gallery {String(next.number).padStart(2, "0")} <Icon name="arrow-right" size={13} />
+              </span>
+              <span className="mt-1 block font-display text-2xl text-ivory group-hover:text-accent">{next.title}</span>
+            </Link>
+          ) : (
+            <Link href="/passport" className="group block sm:text-right">
+              <span className="eyebrow inline-flex items-center gap-1.5 text-accent">
+                Journey&rsquo;s end <Icon name="arrow-right" size={13} />
+              </span>
+              <span className="mt-1 block font-display text-2xl text-ivory group-hover:text-accent">Collect your souvenir</span>
+            </Link>
+          )}
         </nav>
-        <p className="text-sm text-ivory-mute">
-          Prefer to wander? <Link className="underline underline-offset-4 hover:text-ivory" href="/map">Open the museum map</Link>.
-        </p>
       </div>
     </GalleryTheme>
   );

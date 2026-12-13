@@ -4,36 +4,42 @@ import Link from "next/link";
 import { createElement, useCallback, useEffect, useRef, useState } from "react";
 import type { ExhibitMeta } from "@/content/types";
 import { getExhibitComponent } from "@/exhibits/registry";
-import { cn } from "@/lib/cn";
 import { progressActions, useHydrated, useProgress } from "@/lib/progress/hooks";
 import { completedExhibitCount } from "@/lib/progress/derive";
-import { Button, ButtonLink } from "@/components/ui/Button";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { Feedback } from "@/components/ui/Feedback";
 import { Icon } from "@/components/ui/Icon";
 import { SimLabel } from "@/components/ui/SimLabel";
+import { ExhibitNav, type NavExhibit } from "./ExhibitNav";
 
 interface LinkTarget {
   title: string;
   href: string;
+  label: string;
 }
 
 /**
- * The frame around every exhibit: objective → stage → consequence → revelation → deeper → reflection → next.
+ * The frame around every exhibit, in the order a visitor meets it:
+ *   encounter (title + one-sentence task) → interact (the stage, unboxed) → discover (revealed on
+ *   completion) → continue (previous / next).
  * Owns completion and reset; the exhibit itself only reports when its criteria are met.
  */
 export function ExhibitShell({
   meta,
+  galleryNumber,
   galleryTitle,
   galleryHref,
-  nextExhibit,
-  nextGallery,
+  exhibits,
+  previous,
+  next,
 }: {
   meta: ExhibitMeta;
+  galleryNumber: number;
   galleryTitle: string;
   galleryHref: string;
-  nextExhibit: LinkTarget | null;
-  nextGallery: LinkTarget | null;
+  exhibits: NavExhibit[];
+  previous: LinkTarget | null;
+  next: LinkTarget;
 }) {
   const progress = useProgress();
   const hydrated = useHydrated();
@@ -42,7 +48,7 @@ export function ExhibitShell({
   const [resetKey, setResetKey] = useState(0);
   const [justCompleted, setJustCompleted] = useState(false);
   const [revealEarly, setRevealEarly] = useState(false);
-  const revelationRef = useRef<HTMLElement>(null);
+  const discoveryRef = useRef<HTMLElement>(null);
   const galleryDone = hydrated ? completedExhibitCount(progress, meta.galleryId) : 0;
 
   useEffect(() => {
@@ -63,57 +69,48 @@ export function ExhibitShell({
   }
 
   return (
-    <article className="mx-auto max-w-7xl px-4 pb-10 sm:px-6" aria-labelledby="exhibit-title">
-      {/* Objective */}
-      <header className="grid gap-6 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end">
-        <div>
-          <p className="eyebrow">
-            Exhibit {meta.number} of 4 · {meta.mechanic}
-          </p>
-          <h1 id="exhibit-title" className="mt-3 font-display text-[clamp(2rem,4vw,3.2rem)] leading-[1.05] text-ivory">
-            {meta.title}
-          </h1>
-          <p className="mt-3 max-w-2xl text-lg text-ivory-dim">{meta.kicker}</p>
-        </div>
-        <div className="rounded-[12px] border border-accent/40 bg-accent-soft p-5">
-          <p className="eyebrow text-accent">Your task</p>
-          <p className="mt-2 text-ivory">{meta.objective}</p>
-          <p className="mt-3 flex items-start gap-2 text-xs text-ivory-mute">
-            <Icon name="flag" size={14} className="mt-0.5 shrink-0" />
-            <span>
-              <span className="sr-only">Completion criteria: </span>
-              {meta.completionCriteria}
-            </span>
-          </p>
-        </div>
+    <article className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6" aria-labelledby="exhibit-title">
+      <ExhibitNav galleryNumber={galleryNumber} galleryTitle={galleryTitle} galleryHref={galleryHref} exhibits={exhibits} currentId={meta.id} />
+
+      {/* Encounter */}
+      <header className="mt-12 max-w-3xl sm:mt-16">
+        <p className="eyebrow">Exhibit {String(meta.number).padStart(2, "0")}</p>
+        <h1 id="exhibit-title" className="mt-3 font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.02] text-ivory">
+          {meta.title}
+        </h1>
+        <p className="mt-3 font-display text-xl italic text-accent">{meta.kicker}</p>
+        <p className="mt-6 text-lg text-ivory-dim">{meta.objective}</p>
       </header>
 
-      {/* Stage */}
-      <section aria-label="Interactive exhibit" className="spotlight mt-8 rounded-[16px] border hairline">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b hairline px-4 py-3 sm:px-6">
+      {/* Interact */}
+      <section aria-label="Interactive exhibit" className="spotlight relative mt-10">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-t hairline pt-4">
           <SimLabel kind="simulation" />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4 text-xs">
             {hydrated && previouslyCompleted && !justCompleted && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-ok">
+              <span className="inline-flex items-center gap-1.5 text-ok">
                 <Icon name="check" size={14} /> Completed before — replaying
               </span>
             )}
-            <Button size="sm" variant="ghost" icon="reset" onClick={reset} aria-label="Reset this exhibit and start again">
-              Reset
-            </Button>
+            <button
+              type="button"
+              onClick={reset}
+              aria-label="Reset this exhibit and start again"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-ivory-mute hover:text-ivory"
+            >
+              <Icon name="reset" size={14} /> Reset
+            </button>
           </div>
         </div>
-        <div className="p-4 sm:p-6 lg:p-8">
-          {Stage ? (
-            createElement(Stage, { key: resetKey, onComplete, previouslyCompleted })
-          ) : (
-            <Feedback tone="warn" title="This exhibit is being installed.">
-              It isn&rsquo;t available in this build.
-            </Feedback>
-          )}
-        </div>
+        {Stage ? (
+          createElement(Stage, { key: resetKey, onComplete, previouslyCompleted })
+        ) : (
+          <Feedback tone="warn" title="This exhibit is being installed.">
+            It isn&rsquo;t available in this build.
+          </Feedback>
+        )}
         {justCompleted && (
-          <div className="border-t hairline px-4 py-4 sm:px-6">
+          <div className="mt-10 animate-rise">
             <Feedback tone="ok" title="Exhibit complete">
               {galleryDone >= 4
                 ? "That was the gallery's fourth exhibit — its passport stamp is yours."
@@ -121,36 +118,32 @@ export function ExhibitShell({
               <button
                 type="button"
                 className="underline underline-offset-4 hover:text-ivory"
-                onClick={() => revelationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                onClick={() => discoveryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
               >
-                Read what you just experienced
+                See what you discovered
               </button>
             </Feedback>
           </div>
         )}
       </section>
 
-      {/* Revelation, deeper, reflection */}
-      <section
-        ref={revelationRef}
-        aria-labelledby="revelation-title"
-        className="mt-10 grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]"
-      >
-        <div>
-          <p className="eyebrow">Revelation</p>
-          {unlocked ? (
-            <div className="animate-rise">
-              <h2 id="revelation-title" className="mt-2 font-display text-3xl text-ivory">
+      {/* Discover */}
+      <section ref={discoveryRef} aria-labelledby="revelation-title" className="mt-20 scroll-mt-24 border-t hairline pt-10">
+        {unlocked ? (
+          <div className="grid animate-rise gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <div>
+              <p className="eyebrow text-accent">What you discovered</p>
+              <h2 id="revelation-title" className="mt-3 font-display text-3xl leading-tight text-ivory sm:text-4xl">
                 {meta.revelation.title}
               </h2>
-              <div className="prose-museum mt-4 max-w-[68ch] text-ivory-dim">
+              <div className="prose-museum mt-5 max-w-[66ch] text-ivory-dim">
                 {meta.revelation.body.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
               </div>
               {meta.deeper.length > 0 && (
-                <Disclosure className="mt-6" summary={<span className="font-medium">Deeper understanding · the technical terms</span>}>
-                  <dl className="grid gap-4 sm:grid-cols-2">
+                <Disclosure className="mt-10 max-w-[66ch]" summary={<span className="font-medium">Go deeper · the technical terms</span>}>
+                  <dl className="grid gap-5 sm:grid-cols-2">
                     {meta.deeper.map((t) => (
                       <div key={t.term}>
                         <dt className="font-mono text-sm text-accent">{t.term}</dt>
@@ -159,7 +152,7 @@ export function ExhibitShell({
                     ))}
                   </dl>
                   {meta.verify && meta.verify.length > 0 && (
-                    <div className="mt-5">
+                    <div className="mt-6">
                       <SimLabel kind="course" />
                       <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-ivory-mute">
                         {meta.verify.map((v) => (
@@ -171,59 +164,56 @@ export function ExhibitShell({
                 </Disclosure>
               )}
             </div>
-          ) : (
-            <div className="mt-2 rounded-[12px] border border-dashed border-line p-6">
-              <h2 id="revelation-title" className="font-display text-2xl text-ivory-dim">
-                Experience first, explanation second
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-ivory-mute">
-                The explanation unlocks when you complete the exhibit. Prefer to read it now? That&rsquo;s fine too.
-              </p>
-              <Button className="mt-4" size="sm" variant="ghost" icon="unlock" onClick={() => setRevealEarly(true)}>
-                Show the explanation now
-              </Button>
-            </div>
-          )}
-        </div>
-        <aside className="space-y-5">
-          <div className={cn("rounded-[12px] border hairline bg-ink-900/70 p-5", !unlocked && "opacity-70")}>
-            <p className="eyebrow">Takeaway</p>
-            <p className="mt-2 font-display text-xl leading-snug text-ivory">{unlocked ? meta.takeaway : "Unlocks with the revelation."}</p>
+            <aside aria-label="Takeaway and reflection" className="space-y-8 lg:pt-10">
+              <blockquote className="border-l-2 border-accent pl-5 font-display text-2xl leading-snug text-ivory">{meta.takeaway}</blockquote>
+              <div>
+                <p className="eyebrow">A question to carry</p>
+                <p className="mt-2 italic text-ivory-dim">{meta.reflection}</p>
+              </div>
+            </aside>
           </div>
-          <div className="rounded-[12px] border hairline bg-ink-900/70 p-5">
-            <p className="eyebrow">Reflection</p>
-            <p className="mt-2 text-ivory-dim">{meta.reflection}</p>
+        ) : (
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="revelation-title" className="font-display text-2xl text-ivory-dim">
+              What it means is revealed when you finish.
+            </h2>
+            <button
+              type="button"
+              onClick={() => setRevealEarly(true)}
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-ivory-mute underline-offset-4 hover:text-ivory hover:underline"
+            >
+              <Icon name="unlock" size={15} /> Show the explanation now
+            </button>
           </div>
-        </aside>
+        )}
       </section>
 
-      {/* Exploration */}
-      <nav aria-label="Next steps" className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-6">
-        <ButtonLink href={galleryHref} variant="ghost" icon="arrow-left">
-          {galleryTitle}
-        </ButtonLink>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/map" variant="quiet" icon="map">
-            Museum map
-          </ButtonLink>
-          {nextExhibit ? (
-            <ButtonLink href={nextExhibit.href} variant="primary" iconRight="arrow-right">
-              Next: {nextExhibit.title}
-            </ButtonLink>
-          ) : nextGallery ? (
-            <ButtonLink href={nextGallery.href} variant="primary" iconRight="arrow-right">
-              Next gallery: {nextGallery.title}
-            </ButtonLink>
+      {/* Continue */}
+      <nav aria-label="Continue" className="mt-20 grid gap-6 border-t hairline pt-8 sm:grid-cols-2">
+        <div>
+          {previous ? (
+            <Link href={previous.href} className="group block">
+              <span className="eyebrow inline-flex items-center gap-1.5">
+                <Icon name="arrow-left" size={13} /> {previous.label}
+              </span>
+              <span className="mt-1 block font-display text-xl text-ivory-dim group-hover:text-ivory">{previous.title}</span>
+            </Link>
           ) : (
-            <ButtonLink href="/passport" variant="primary" iconRight="arrow-right">
-              Your passport
-            </ButtonLink>
+            <Link href={galleryHref} className="group block">
+              <span className="eyebrow inline-flex items-center gap-1.5">
+                <Icon name="arrow-left" size={13} /> Gallery entrance
+              </span>
+              <span className="mt-1 block font-display text-xl text-ivory-dim group-hover:text-ivory">{galleryTitle}</span>
+            </Link>
           )}
         </div>
+        <Link href={next.href} className="group block sm:text-right">
+          <span className="eyebrow inline-flex items-center gap-1.5 text-accent">
+            {next.label} <Icon name="arrow-right" size={13} />
+          </span>
+          <span className="mt-1 block font-display text-2xl text-ivory group-hover:text-accent">{next.title}</span>
+        </Link>
       </nav>
-      <p className="mt-4 text-xs text-ivory-mute">
-        <Link href={galleryHref} className="hover:text-ivory">Return to the gallery</Link> to see your stamp progress.
-      </p>
     </article>
   );
 }

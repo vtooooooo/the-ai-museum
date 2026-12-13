@@ -5,7 +5,7 @@ import { Icon, type IconName } from "./Icon";
 export type Tone = "ok" | "warn" | "bad" | "info" | "neutral";
 
 const TONE: Record<Tone, { icon: IconName; cls: string; label: string }> = {
-  ok: { icon: "check", cls: "border-ok/50 text-ok", label: "Correct" },
+  ok: { icon: "check", cls: "border-ok/70 text-ok", label: "Correct" },
   warn: { icon: "alert", cls: "border-warn/50 text-warn", label: "Careful" },
   bad: { icon: "cross", cls: "border-bad/50 text-bad", label: "Not quite" },
   info: { icon: "info", cls: "border-info/50 text-info", label: "Note" },
@@ -35,7 +35,7 @@ export function Feedback({
       role={live ? "status" : undefined}
       aria-live={live ? "polite" : undefined}
       data-tone={tone}
-      className={cn("flex gap-3 rounded-[10px] border bg-ink-850/80 px-4 py-3 text-sm", t.cls, className)}
+      className={cn("flex gap-3 border-l-2 py-1 pl-4 text-sm", t.cls, className)}
     >
       <Icon name={t.icon} className="mt-0.5 shrink-0" />
       <div className="text-ivory-dim">

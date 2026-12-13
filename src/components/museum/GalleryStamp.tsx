@@ -11,15 +11,12 @@ export function GalleryStamp({ gallery }: { gallery: StampGallery }) {
   const date = hydrated ? stampDate(progress, gallery.id) : null;
   const earned = date !== null;
   return (
-    <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-      <StampSeal gallery={gallery} earned={earned} date={date} size={150} />
+    <div className="flex items-center gap-5">
+      <StampSeal gallery={gallery} earned={earned} date={date} size={96} />
       <div aria-live="polite">
-        <p className="eyebrow">Passport stamp</p>
-        <p className="mt-1 font-display text-2xl text-ivory">{earned ? "Stamp collected" : `${done} of 4 exhibits complete`}</p>
-        <p className="mt-1 max-w-sm text-sm text-ivory-dim">
-          {earned
-            ? `“${gallery.stamp.motto}” is now in your Explorer Passport.`
-            : "Complete all four exhibits in this gallery to collect its stamp. Galleries are never locked — explore in any order."}
+        <p className="font-display text-xl text-ivory">{earned ? "Stamp collected" : `${done} of 4 exhibits complete`}</p>
+        <p className="mt-1 max-w-xs text-sm text-ivory-mute">
+          {earned ? `“${gallery.stamp.motto}” is in your passport.` : "Finish all four, in any order, to collect this gallery's passport stamp."}
         </p>
       </div>
     </div>

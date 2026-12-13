@@ -78,3 +78,41 @@ Rules: one display line per view; eyebrows only where they orient ("Wing II · G
 ## Character style
 
 Characters are geometric portrait glyphs (circle head, shoulder arc, one signature shape: Maya — clipboard notch, Alex — bracket glasses, Sarah — horizon line) in their accent ring. Atlas is never a face: an orb of concentric rings; rings = capability level (1–10), always labelled "AI companion (fictional)".
+
+## Exhibit layout — "minimal outside, immersive inside"
+
+One screen, one focal point, one meaningful experience. The shell (`ExhibitShell`) already provides
+the gallery strip (gallery link, 01–04 selector, map), the title, a one-line kicker, the one- or
+two-sentence objective, the simulation label + Reset, the completion moment, the discovery
+(revelation, takeaway, reflection, "Go deeper") and previous/next. **An exhibit stage provides only
+the interaction.** Reference implementation: `src/exhibits/g01/*`.
+
+Rules for a stage:
+
+1. **Checklist first, full width, no wrapper.** `<Checklist items={…} />` is the first child — a
+   quiet ticking line, never in a sidebar column, never inside a box.
+2. **Parts, not panels.** Multi-part exhibits use `<ExhibitPart number title intro ready>`.
+   Part 1 gets `className="mt-10"`. A later part passes `ready={earlier part done}` so it opens
+   on its own; the visitor can always open it early (nothing is locked). Single-flow exhibits use
+   plain sections separated by `border-t hairline pt-10` and generous `space-y-14`.
+3. **No cards inside cards.** Remove wrappers like `rounded-[14px] border hairline bg-ink-950 p-5`.
+   Group with whitespace, alignment, a hairline (`border-t hairline`, `divide-y divide-line/60`),
+   or a left rule (`border-l-2 border-accent/60 pl-5`) for quoted AI output.
+4. **At most one "object" surface per screen** — the thing being examined (a memo, a draft, a
+   diagram, a terminal): `rounded-[6px] bg-ivory/[0.045] p-6 sm:p-8 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]`
+   for paper; keep existing diagram/canvas visuals.
+5. **Selectable options** use `ChoiceChips`, `Toggle`, `SortBoard`, or bare buttons with
+   `rounded-full border border-line/70` (selected: `border-accent bg-accent-soft`), or list rows
+   `rounded-[8px] px-3 py-3 hover:bg-ivory/[0.04]` (selected `bg-accent-soft`). No `bg-ink-850`
+   filled tiles.
+6. **Headings:** a part title is the `ExhibitPart` h2; sub-headings inside are `eyebrow` labels or
+   `font-display text-xl`. Don't repeat the exhibit title or objective.
+7. **Labels sparingly:** one `SimLabel` per kind, placed next to what it qualifies. Badges and
+   pills only where they carry state (a verdict, a status).
+8. **Accent colour** for the primary action, the current selection and key results only.
+9. **Copy:** instructions ≤ two short sentences before interacting. Explanations belong in feedback
+   after an action or in the shell's discovery section — not up front.
+10. **Never shrink to fit.** Text stays ≥ 12px (`text-xs` minimum), touch targets ≥ 44px
+    (`min-h-11`).
+11. Keep every accessible name, role, live region, keyboard path and completion rule. If a visible
+    label changes, update the gallery's e2e spec to match (never weaken an assertion).

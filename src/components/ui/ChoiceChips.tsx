@@ -85,10 +85,11 @@ export function ChoiceChips<V extends string>({
               onClick={() => onChange(o.value)}
               onKeyDown={(e) => onKey(e, i)}
               className={cn(
-                "min-h-11 rounded-[10px] border px-4 py-2 text-left text-sm transition-colors disabled:opacity-40",
+                "min-h-11 border px-4 py-2 text-left text-sm transition-colors disabled:opacity-40",
+                o.description ? "rounded-[14px]" : "rounded-full",
                 checked
                   ? "border-accent bg-accent-soft text-ivory"
-                  : "border-line bg-ink-850 text-ivory-dim hover:border-ivory-mute hover:text-ivory",
+                  : "border-line/70 text-ivory-dim hover:border-ivory-mute hover:text-ivory",
               )}
             >
               <span className="flex items-center gap-2">

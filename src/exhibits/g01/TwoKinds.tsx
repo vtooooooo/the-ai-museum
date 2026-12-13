@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checklist } from "@/components/ui/Checklist";
+import { ExhibitPart } from "@/components/ui/ExhibitPart";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { Feedback, type Tone } from "@/components/ui/Feedback";
 import { SortBoard } from "@/components/ui/SortBoard";
@@ -54,25 +55,15 @@ export default function TwoKinds({ onComplete }: ExhibitProps) {
   const check = checkLength(settings);
 
   return (
-    <div className="space-y-12">
-      <section aria-labelledby="tk-part1">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h3 id="tk-part1" className="font-display text-2xl text-ivory">Part 1 · Predicts, or creates?</h3>
-            <p className="mt-1 max-w-2xl text-ivory-dim">
-              Nova already runs six AI systems. Sort each one by what it produces.
-            </p>
-          </div>
-          <Checklist
-            className="min-w-[16rem]"
-            items={[
-              { label: "Sort all six systems correctly", done: sortDone },
-              { label: `Try three instruction settings (${Math.min(tried.length, 3)}/3)`, done: tried.length >= 3 },
-            ]}
-          />
-        </div>
+    <div>
+      <Checklist
+        items={[
+          { label: "Sort all six systems correctly", done: sortDone },
+          { label: `Try three instruction settings (${Math.min(tried.length, 3)}/3)`, done: tried.length >= 3 },
+        ]}
+      />
+      <ExhibitPart number={1} title="Predicts, or creates?" intro="Nova already runs six AI systems. Sort each one by what it produces." className="mt-10">
         <SortBoard
-          className="mt-6"
           items={SYSTEMS.map((s) => ({ id: s.id, name: s.name, label: s.name, detail: s.detail }))}
           bins={[
             { id: "predictive", name: "Predictive AI", label: "Predictive AI", hint: "Classifies, scores, forecasts, recommends" },
@@ -85,14 +76,14 @@ export default function TwoKinds({ onComplete }: ExhibitProps) {
           }}
           verdicts={verdicts}
         />
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           <Button variant="primary" disabled={!sort.allPlaced} onClick={() => setChecked(true)}>
             Check my sorting
           </Button>
           {!sort.allPlaced && <span className="text-sm text-ivory-mute">{sort.results.filter((r) => r.placed).length} of 6 placed</span>}
         </div>
         {checked && (
-          <Feedback className="mt-4" tone={sort.allCorrect ? "ok" : "bad"} title={sort.allCorrect ? "Four predict, two create." : `${sort.correctCount} of 6 in the right place.`}>
+          <Feedback className="mt-6" tone={sort.allCorrect ? "ok" : "bad"} title={sort.allCorrect ? "Four predict, two create." : `${sort.correctCount} of 6 in the right place.`}>
             {sort.allCorrect ? (
               <ul className="mt-1 space-y-1">
                 {SYSTEMS.map((s) => (
@@ -106,15 +97,16 @@ export default function TwoKinds({ onComplete }: ExhibitProps) {
             )}
           </Feedback>
         )}
-      </section>
+      </ExhibitPart>
 
-      <section aria-labelledby="tk-part2" className="border-t hairline pt-8">
-        <h3 id="tk-part2" className="font-display text-2xl text-ivory">Part 2 · Steer the generator</h3>
-        <p className="mt-1 max-w-2xl text-ivory-dim">
-          Generative AI follows instructions. Set the dials, generate, and check whether the result obeyed.
-        </p>
-        <div className="mt-6 grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-          <div className="space-y-5 rounded-[14px] border hairline bg-ink-950 p-5">
+      <ExhibitPart
+        number={2}
+        title="Steer the generator"
+        intro="Generative AI follows instructions. Set the dials, generate, and check whether the result obeyed."
+        ready={sortDone}
+      >
+        <div className="grid gap-10 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <div className="space-y-6">
             <p className="font-mono text-xs text-ivory-mute">Request: “{STEER_REQUEST}”</p>
             <ChoiceChips<Audience>
               legend="Audience"
@@ -149,7 +141,7 @@ export default function TwoKinds({ onComplete }: ExhibitProps) {
             <p className="text-xs text-ivory-mute">Settings tried: {tried.length} of 8</p>
           </div>
 
-          <div className="flex flex-col rounded-[14px] border hairline bg-ivory/[0.04] p-5">
+          <div className="flex flex-col rounded-[6px] bg-ivory/[0.045] p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:p-8">
             <p className="eyebrow">Atlas&rsquo;s draft</p>
             {generated ? (
               <div className="animate-rise" key={settingsKey(settings)} aria-live="polite">
@@ -167,7 +159,7 @@ export default function TwoKinds({ onComplete }: ExhibitProps) {
             )}
           </div>
         </div>
-      </section>
+      </ExhibitPart>
     </div>
   );
 }

@@ -44,6 +44,8 @@ export interface Character {
   name: string;
   role: string;
   description: string;
+  /** How they are introduced the first time they speak in a scene (galleries can be visited in any order). */
+  intro: string;
   accent: string;
 }
 

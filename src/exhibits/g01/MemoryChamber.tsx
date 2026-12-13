@@ -94,12 +94,29 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    <div className="space-y-14">
+      <Checklist
+        items={[
+          { label: "Overflow the context window", done: overflowed },
+          { label: "Try one way of making room", done: tried.length >= 1 },
+          { label: "Try a second, different way", done: tried.length >= 2 },
+          { label: "Ask Atlas the question", done: asked },
+        ]}
+      />
+      <div>
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-2xl text-ivory">Atlas&rsquo;s working memory</h3>
-            <SimLabel kind="illustrative" compact />
+            <h2 className="font-display text-2xl text-ivory">Atlas&rsquo;s working memory</h2>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <SimLabel kind="illustrative" compact />
+              <Toggle
+                inline
+                label="Attention sketch"
+                description="Illustrative primacy–recency tendency"
+                checked={showAttention}
+                onChange={setShowAttention}
+              />
+            </div>
           </div>
 
           {/* The vessel */}
@@ -126,7 +143,7 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
                 </svg>
               )}
               <div
-                className="relative flex h-20 overflow-hidden rounded-[10px] border hairline bg-ink-950"
+                className="relative flex h-24 overflow-hidden rounded-[8px] bg-ivory/[0.04]"
                 role="img"
                 aria-label={`Context contents: ${context.length === 0 ? "empty" : context.map((e) => `${ITEM_BY_ID[e.id].title}${e.form !== "full" ? ` (${e.form})` : ""}, ${fmt(tokensOf(e))} tokens`).join("; ")}`}
               >
@@ -166,9 +183,9 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
           </div>
 
           {/* The shelf of material */}
-          <div className="mt-8">
+          <div className="mt-12">
             <p className="eyebrow mb-3">Maya&rsquo;s material · load in any order</p>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid gap-x-8 sm:grid-cols-2">
               {ITEMS.map((item) => {
                 const inCtx = context.find((e) => e.id === item.id);
                 return (
@@ -179,8 +196,8 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
                       disabled={applied !== null}
                       aria-pressed={!!inCtx}
                       className={cn(
-                        "flex w-full items-start gap-3 rounded-[10px] border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed",
-                        inCtx ? "border-accent/70 bg-accent-soft" : "border-line bg-ink-850 hover:border-ivory-mute",
+                        "flex w-full items-start gap-3 rounded-[8px] px-3 py-3 text-left transition-colors disabled:cursor-not-allowed",
+                        inCtx ? "bg-accent-soft" : "hover:bg-ivory/[0.04]",
                         applied && "opacity-60",
                       )}
                     >
@@ -201,30 +218,14 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
           </div>
         </div>
 
-        <aside className="space-y-4">
-          <Checklist
-            items={[
-              { label: "Overflow the context window", done: overflowed },
-              { label: "Try one way of making room", done: tried.length >= 1 },
-              { label: "Try a second, different way", done: tried.length >= 2 },
-              { label: "Ask Atlas the question", done: asked },
-            ]}
-          />
-          <Toggle
-            label="Show attention sketch"
-            description="Illustrative primacy–recency tendency"
-            checked={showAttention}
-            onChange={setShowAttention}
-          />
-        </aside>
       </div>
 
       {/* Strategies */}
       {(over || applied) && (
-        <section aria-labelledby="mc-strategies" className="rounded-[14px] border border-accent/40 p-5">
-          <h4 id="mc-strategies" className="font-display text-xl text-ivory">
+        <section aria-labelledby="mc-strategies" className="animate-rise border-t hairline pt-10">
+          <h2 id="mc-strategies" className="font-display text-2xl text-accent">
             {applied ? `Strategy applied: ${STRATEGIES[applied.strategy].name}` : "It doesn't fit. How should Atlas make room?"}
-          </h4>
+          </h2>
           {applied ? (
             <div className="mt-3 space-y-3">
               <p className="text-sm text-ivory-dim">
@@ -241,15 +242,15 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
               </div>
             </div>
           ) : (
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
+            <div className="mt-6 grid gap-x-8 gap-y-2 md:grid-cols-3">
               {(Object.keys(STRATEGIES) as Strategy[]).map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => strategy(s)}
-                  className="rounded-[10px] border border-line bg-ink-850 p-4 text-left transition-colors hover:border-accent"
+                  className="group rounded-[8px] border-l-2 border-accent/40 py-2 pl-4 pr-2 text-left transition-colors hover:border-accent hover:bg-ivory/[0.03]"
                 >
-                  <span className="block font-medium text-ivory">{STRATEGIES[s].name}</span>
+                  <span className="block font-medium text-ivory group-hover:text-accent">{STRATEGIES[s].name}</span>
                   <span className="mt-1 block text-sm text-ivory-mute">{STRATEGIES[s].description}</span>
                   {tried.includes(s) && <span className="mt-2 block text-xs text-accent">Tried</span>}
                 </button>
@@ -260,11 +261,11 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
       )}
 
       {/* The question */}
-      <section aria-labelledby="mc-ask" className="rounded-[14px] border hairline bg-ink-950 p-5">
+      <section aria-labelledby="mc-ask" className="border-t hairline pt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="eyebrow">Maya asks</p>
-            <h4 id="mc-ask" className="mt-1 font-display text-xl text-ivory">“{QUESTION}”</h4>
+            <h2 id="mc-ask" className="mt-2 font-display text-2xl text-ivory">“{QUESTION}”</h2>
           </div>
           <Button variant="primary" onClick={ask} disabled={context.length === 0}>
             Ask Atlas
@@ -273,7 +274,7 @@ export default function MemoryChamber({ onComplete }: ExhibitProps) {
         {reply && (
           <div className="mt-4 space-y-3" aria-live="polite">
             {reply.quality !== "blocked" && (
-              <p className="rounded-[10px] bg-ink-850 px-4 py-3 text-ivory">
+              <p className="border-l-2 border-accent/60 pl-5 text-lg text-ivory">
                 <span className="font-semibold text-accent">Atlas:</span> {reply.reply}
               </p>
             )}
