@@ -31,7 +31,9 @@ export function StoryScene({
   const done = shown >= lines.length;
 
   function finish() {
+    // Reveal the whole scene (the visitor stays in control of when to close it).
     setShown(lines.length);
+    setCollapsedOverride(false);
     progressActions().markStorySeen(galleryId);
   }
 
