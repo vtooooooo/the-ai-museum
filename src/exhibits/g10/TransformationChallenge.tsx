@@ -59,20 +59,18 @@ export default function TransformationChallenge({ onComplete }: ExhibitProps) {
   const endKind = ending(dash);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-2xl text-ivory-dim">
-          Everything you&rsquo;ve learned, in five decisions. Sarah has asked you to lead Nova from one promising pilot to AI as part of how the company works.
-        </p>
-        <Checklist className="min-w-[16rem]" items={[{ label: `Complete all five rounds (${Math.min(choices.length, 5)}/5)`, done: everFinished }]} />
-      </div>
+    <div>
+      <Checklist items={[{ label: `Complete all five rounds (${Math.min(choices.length, 5)}/5)`, done: everFinished }]} />
+      <p className="mt-10 max-w-2xl text-lg text-ivory-dim">
+        Everything you&rsquo;ve learned, in five decisions. Sarah asks you to lead Nova from one promising pilot to AI as part of how the company works.
+      </p>
 
-      <section aria-label="Nova dashboard" className="rounded-[14px] border border-accent/40 bg-ink-950 p-5">
+      <section aria-label="Nova dashboard" className="mt-10 rounded-[6px] bg-ivory/[0.045] p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:p-8">
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className="eyebrow">Nova dashboard{plays > 1 ? ` · attempt ${plays}` : ""}</p>
           <SimLabel kind="fictional" compact />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {METRICS.map((m) => (
             <div key={m.key}>
               <Meter
@@ -88,7 +86,7 @@ export default function TransformationChallenge({ onComplete }: ExhibitProps) {
             </div>
           ))}
         </div>
-        <ol className="mt-4 flex gap-1.5" aria-label="Rounds">
+        <ol className="mt-6 flex gap-1.5" aria-label="Rounds">
           {ROUNDS.map((r, i) => (
             <li key={r.id} className={cn("h-1.5 flex-1 rounded-full", i < choices.length ? "bg-accent" : "bg-ink-800")}>
               <span className="sr-only">
@@ -100,9 +98,9 @@ export default function TransformationChallenge({ onComplete }: ExhibitProps) {
       </section>
 
       {finished ? (
-        <section aria-labelledby="tc-ending" className="animate-rise rounded-[14px] border border-accent bg-accent-soft p-6">
+        <section aria-labelledby="tc-ending" className="animate-rise mt-14 border-t-2 border-accent pt-8">
           <p className="eyebrow">Ending · {endKind === "transformed" ? "Transformation" : endKind === "promising" ? "Partial success" : "Stalled"}</p>
-          <h3 id="tc-ending" className="mt-1 font-display text-3xl text-ivory">{end.title}</h3>
+          <h3 id="tc-ending" className="mt-2 font-display text-4xl text-ivory">{end.title}</h3>
           <p className="mt-3 max-w-3xl text-ivory-dim">{end.story}</p>
           <ul className="mt-5 space-y-1.5 text-sm">
             {ROUNDS.map((r, i) => {
@@ -123,15 +121,15 @@ export default function TransformationChallenge({ onComplete }: ExhibitProps) {
           </Button>
         </section>
       ) : round ? (
-        <section aria-labelledby="tc-round" className="rounded-[14px] border hairline p-5">
+        <section aria-labelledby="tc-round" className="mt-14">
           <p className="eyebrow">
             Round {roundIndex + 1} of 5 · {round.gallery}
           </p>
-          <h3 id="tc-round" className="mt-1 font-display text-2xl text-ivory">{round.title}</h3>
-          <p className="mt-1 text-ivory-dim">{round.prompt}</p>
+          <h3 id="tc-round" className="mt-2 font-display text-3xl text-ivory">{round.title}</h3>
+          <p className="mt-2 max-w-2xl text-lg text-ivory-dim">{round.prompt}</p>
           {revealed && lastOpt ? (
-            <div className="mt-5 space-y-4" aria-live="polite">
-              <p className="rounded-[10px] border border-accent/50 bg-ink-950 p-4 text-ivory">
+            <div className="mt-8 space-y-6" aria-live="polite">
+              <p className="border-l-2 border-accent pl-5 text-lg text-ivory">
                 <span className="text-ivory-mute">You chose: </span>
                 {lastOpt.label}
               </p>
@@ -144,13 +142,13 @@ export default function TransformationChallenge({ onComplete }: ExhibitProps) {
               </Button>
             </div>
           ) : (
-            <div className="mt-5 grid gap-3">
+            <div className="mt-8 grid max-w-3xl gap-3">
               {[...round.options.slice((roundIndex + 1) % 3), ...round.options.slice(0, (roundIndex + 1) % 3)].map((o, i) => (
                 <button
                   key={o.id}
                   type="button"
                   onClick={() => choose(o.id)}
-                  className="flex min-h-14 items-start gap-3 rounded-[10px] border border-line bg-ink-850 px-4 py-3 text-left text-ivory transition-colors hover:border-accent hover:bg-accent-soft"
+                  className="flex min-h-14 items-start gap-4 rounded-[10px] border border-line/70 px-4 py-4 text-left text-ivory transition-colors hover:border-accent hover:bg-accent-soft"
                 >
                   <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-accent font-mono text-xs text-accent">
                     {String.fromCharCode(65 + i)}

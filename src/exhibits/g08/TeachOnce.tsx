@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Checklist, ChoiceChips, CodeBlock, Feedback, Icon, SimLabel } from "@/components/ui";
+import { Button, Checklist, ChoiceChips, CodeBlock, ExhibitPart, Feedback, Icon, SimLabel } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useCompletion } from "@/lib/useCompletion";
 import {
@@ -42,29 +42,24 @@ export default function TeachOnce({ onComplete }: ExhibitProps) {
   }
 
   return (
-    <div className="space-y-12">
-      <section aria-labelledby="to-part1">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h3 id="to-part1" className="font-display text-2xl text-ivory">Part 1 · What does Maya keep repeating?</h3>
-            <p className="mt-1 max-w-2xl text-ivory-dim">
-              Three months of Maya&rsquo;s messages to Atlas. Pick the lines that belong in a permanent set of instructions — and leave the one-off chatter out.
-            </p>
-          </div>
-          <Checklist
-            className="min-w-[17rem]"
-            items={[
-              { label: "Instructions: every repeated step, nothing else", done: verdict.ok },
-              { label: "A clear, valid name", done: !!nameInfo?.valid },
-              { label: "A description chosen", done: draft.description !== null },
-              { label: "All four test requests behave correctly", done },
-            ]}
-          />
-        </div>
-
-        <div className="mt-6 grid gap-3 md:grid-cols-3" aria-label="Maya's monthly messages">
+    <div>
+      <Checklist
+        items={[
+          { label: "Instructions: every repeated step, nothing else", done: verdict.ok },
+          { label: "A clear, valid name", done: !!nameInfo?.valid },
+          { label: "A description chosen", done: draft.description !== null },
+          { label: "All four test requests behave correctly", done },
+        ]}
+      />
+      <ExhibitPart
+        number={1}
+        title="What does Maya keep repeating?"
+        intro="Three months of Maya’s messages to Atlas. Pick the lines that belong in permanent instructions, and leave the one-off chatter out."
+        className="mt-10"
+      >
+        <div className="grid gap-8 md:grid-cols-3" aria-label="Maya's monthly messages">
           {MONTHS.map((m) => (
-            <figure key={m.month} className="relative rounded-[14px] border hairline bg-ink-950 p-4">
+            <figure key={m.month} className="border-t hairline pt-4">
               <figcaption className="eyebrow">{m.month} · Maya → Atlas</figcaption>
               <ul className="mt-3 space-y-1.5 text-sm text-ivory-dim">
                 {m.fragments.map((f) => (
@@ -77,9 +72,9 @@ export default function TeachOnce({ onComplete }: ExhibitProps) {
           ))}
         </div>
 
-        <div className="mt-8">
-          <p className="eyebrow mb-3">Index cards · select to add to the instructions</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+        <div className="mt-12">
+          <p className="eyebrow mb-3">Select the lines that belong in the instructions</p>
+          <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
             {FRAGMENTS.map((f) => {
               const on = draft.fragments.includes(f.id);
               const count = repetitionCount(f.id);
@@ -91,8 +86,8 @@ export default function TeachOnce({ onComplete }: ExhibitProps) {
                   aria-label={`${f.text} Said ${count} ${count === 1 ? "time" : "times"}.`}
                   onClick={() => toggleFragment(f.id)}
                   className={cn(
-                    "flex min-h-12 items-start gap-3 rounded-[10px] border px-3 py-2.5 text-left text-sm transition-colors",
-                    on ? "border-accent bg-accent-soft text-ivory" : "border-line bg-ink-850 text-ivory-dim hover:border-ivory-mute",
+                    "flex min-h-12 items-start gap-3 rounded-[8px] px-3 py-3 text-left text-sm transition-colors",
+                    on ? "bg-accent-soft text-ivory" : "text-ivory-dim hover:bg-ivory/[0.04] hover:text-ivory",
                   )}
                 >
                   <span
@@ -111,22 +106,23 @@ export default function TeachOnce({ onComplete }: ExhibitProps) {
             })}
           </div>
           {draft.fragments.length > 0 && !verdict.ok && (
-            <Feedback className="mt-4" tone="warn" title={verdict.noise.length ? "Something here won't be true next month" : "Steps still missing"}>
+            <Feedback className="mt-6" tone="warn" title={verdict.noise.length ? "Something here won't be true next month" : "Steps still missing"}>
               {verdict.noise.length
                 ? "A skill is applied every time it's used. One-off remarks (printers, birthdays, this month's exception) would be repeated forever."
                 : `${verdict.missing.length} repeated step${verdict.missing.length === 1 ? " is" : "s are"} still missing — Maya says ${verdict.missing.length === 1 ? "it" : "them"} every month.`}
             </Feedback>
           )}
         </div>
-      </section>
+      </ExhibitPart>
 
-      <section aria-labelledby="to-part2" className="border-t hairline pt-8">
-        <h3 id="to-part2" className="font-display text-2xl text-ivory">Part 2 · Write the label on the spine</h3>
-        <p className="mt-1 max-w-2xl text-ivory-dim">
-          Atlas only reads a skill&rsquo;s name and description until a request matches. The description is how the skill is found.
-        </p>
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="space-y-6">
+      <ExhibitPart
+        number={2}
+        title="Write the label on the spine"
+        intro="Atlas reads only a skill’s name and description until a request matches. The description is how the skill is found."
+        ready={verdict.ok}
+      >
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="space-y-8">
             <ChoiceChips<NameId>
               legend="Name"
               value={draft.name}
@@ -154,29 +150,30 @@ export default function TeachOnce({ onComplete }: ExhibitProps) {
             <CodeBlock label="SKILL.md preview" code={skillMarkdown(draft)} />
           </div>
         </div>
-      </section>
+      </ExhibitPart>
 
-      <section aria-labelledby="to-part3" className="border-t hairline pt-8">
-        <h3 id="to-part3" className="font-display text-2xl text-ivory">Part 3 · Does it come off the shelf at the right time?</h3>
-        <p className="mt-1 max-w-2xl text-ivory-dim">
-          Four requests arrive. A good skill triggers for the supplier report — and stays on the shelf for everything else.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+      <ExhibitPart
+        number={3}
+        title="Does it come off the shelf at the right time?"
+        intro="Four requests arrive. A good skill triggers for the supplier report and stays on the shelf for everything else."
+        ready={draft.description !== null}
+      >
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" icon="play" disabled={!draft.description} onClick={() => setTested(draft.description)}>
             Run the four test requests
           </Button>
           {!ready && draft.description && <span className="text-sm text-ivory-mute">You can test now — but finish the instructions and name too.</span>}
         </div>
         {testResult && (
-          <div className="mt-5 space-y-2" aria-live="polite">
-            <ul className="grid gap-2 md:grid-cols-2">
+          <div className="mt-8 space-y-6" aria-live="polite">
+            <ul className="grid gap-x-10 md:grid-cols-2">
               {REQUESTS.map((r) => {
                 const res = testResult.results.find((x) => x.id === r.id);
                 if (!res) return null;
                 return (
                   <li
                     key={r.id}
-                    className={cn("rounded-[10px] border px-4 py-3 text-sm", res.correct ? "border-ok/40 bg-ok/5" : "border-bad/50 bg-bad/5", !testsCurrent && "opacity-50")}
+                    className={cn("border-t hairline py-3 text-sm", !testsCurrent && "opacity-50")}
                   >
                     <p className="text-ivory">&ldquo;{r.text}&rdquo;</p>
                     <p className="mt-1 flex items-center gap-2 font-mono text-xs">
@@ -209,7 +206,7 @@ export default function TeachOnce({ onComplete }: ExhibitProps) {
             )}
           </div>
         )}
-      </section>
+      </ExhibitPart>
     </div>
   );
 }
