@@ -44,7 +44,7 @@ test.describe("Accessibility & motion", () => {
   test("deeper layer is collapsed by default and toggles with aria-expanded", async ({ page }) => {
     await openExhibit(page, "hall-of-intelligence", "prediction-machine");
     await page.getByRole("button", { name: "Show the explanation now" }).click();
-    const toggle = page.getByRole("button", { name: /Deeper understanding/ });
+    const toggle = page.getByRole("button", { name: /Go deeper/ });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");

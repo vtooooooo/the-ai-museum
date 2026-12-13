@@ -22,6 +22,7 @@ test.describe("Navigation", () => {
   });
 
   test("timeline is keyboard navigable and shows one milestone at a time", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     const tabs = page.getByRole("tablist", { name: "Milestones" }).getByRole("tab");
     await expect(tabs).toHaveCount(6);
@@ -42,6 +43,17 @@ test.describe("Navigation", () => {
     await expect(panel).toContainText("Deep Blue");
     await page.getByRole("button", { name: "Later milestone" }).click();
     await expect(panel).toContainText("Attention Is All You Need");
+  });
+
+  test("on a narrow screen the timeline reads top to bottom, all six milestones", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.locator('[data-timeline="horizontal"]')).toBeHidden();
+    const list = page.locator('[data-timeline="vertical"]');
+    await expect(list.getByRole("listitem")).toHaveCount(6);
+    for (const y of ["1950", "1956", "1997", "2017", "2022", "Today"]) await expect(list.getByText(y, { exact: true })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 
   test("footer is minimal: About, the real GitHub repository, creator and copyright", async ({ page }) => {
