@@ -53,45 +53,46 @@ export default function PermissionGate({ onComplete }: ExhibitProps) {
   const harmed = log.filter((r) => r.harm);
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-ivory-dim">Atlas&rsquo;s task: add the supervisor alert. Six actions will reach the gate.</p>
-            <SimLabel kind="course" compact />
-          </div>
-          <ChoiceChips<Mode>
-            legend="Permission mode"
-            layout="grid"
-            value={mode}
-            onChange={(m) => { if (!running) { setMode(m); setLog([]); } }}
-            options={(Object.keys(MODES) as Mode[]).map((m) => ({ value: m, label: MODES[m].name, description: MODES[m].summary, disabled: running && m !== mode }))}
-          />
-          <p className="text-sm text-ivory-mute">In {MODES[mode].name} mode Atlas will ask you {countPrompts(mode)} time(s).</p>
+    <div>
+      <Checklist
+        items={[
+          { label: "Run the task in one mode", done: modesRun.length >= 1 },
+          { label: "Run it in a second mode", done: modesRun.length >= 2 },
+          { label: "Deny a dangerous action", done: deniedDanger },
+        ]}
+      />
+
+      <div className="mt-10 space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="max-w-2xl text-lg text-ivory-dim">Atlas&rsquo;s task: add the supervisor alert. Choose how much it may do without asking, then run it.</p>
+          <SimLabel kind="course" compact />
         </div>
-        <Checklist
-          items={[
-            { label: "Run the task in one mode", done: modesRun.length >= 1 },
-            { label: "Run it in a second mode", done: modesRun.length >= 2 },
-            { label: "Deny a dangerous action", done: deniedDanger },
-          ]}
+        <ChoiceChips<Mode>
+          legend="Permission mode"
+          layout="grid"
+          value={mode}
+          onChange={(m) => { if (!running) { setMode(m); setLog([]); } }}
+          options={(Object.keys(MODES) as Mode[]).map((m) => ({ value: m, label: MODES[m].name, description: MODES[m].summary, disabled: running && m !== mode }))}
         />
       </div>
 
       {/* The gate */}
-      <div className="rounded-[14px] border hairline bg-ink-950 p-4 sm:p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="eyebrow">The gate · {MODES[mode].name}</p>
-          {!running && <Button size="sm" variant="primary" icon="play" onClick={start}>{log.length ? "Run again" : "Run the task"}</Button>}
+      <div className="mt-14 border-t hairline pt-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-display text-2xl text-ivory">The gate · <span className="text-accent">{MODES[mode].name}</span></h3>
+            <p className="mt-1 text-sm text-ivory-mute">Six actions will reach it. In this mode Atlas will ask you {countPrompts(mode)} time(s).</p>
+          </div>
+          {!running && <Button variant="primary" icon="play" onClick={start}>{log.length ? "Run again" : "Run the task"}</Button>}
         </div>
-        <ol className="space-y-2">
+        <ol className="divide-y divide-line/60">
           {ACTIONS.map((a, i) => {
             const r = log[i];
             const isPending = pending?.id === a.id;
             const predicted = gate(mode, a.kind);
             return (
-              <li key={a.id} className={cn("grid items-center gap-3 rounded-[10px] border px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1.2fr)]",
-                isPending ? "border-accent bg-accent-soft" : r?.harm ? "border-bad/60" : "border-line")}>
+              <li key={a.id} className={cn("grid items-center gap-3 rounded-[8px] px-3 py-3 transition-colors sm:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1.2fr)]",
+                isPending ? "bg-accent-soft" : r?.harm ? "bg-bad/10" : "")}>
                 <span className="flex items-center gap-2 text-sm text-ivory">
                   {a.dangerous && <span className="sr-only">Dangerous:</span>}
                   <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-full", a.dangerous ? "bg-bad" : "bg-ivory-mute")} />
@@ -117,8 +118,8 @@ export default function PermissionGate({ onComplete }: ExhibitProps) {
                   ) : isPending ? (
                     <span className="flex flex-wrap items-center gap-2" role="group" aria-label={`Atlas asks: ${a.label}`}>
                       <span className="text-ivory">Atlas asks permission.</span>
-                      <Button size="sm" variant="ghost" icon="check" onClick={() => decide("approve")}>Approve</Button>
-                      <Button size="sm" variant="primary" icon="cross" onClick={() => decide("deny")}>Deny</Button>
+                      <Button variant="ghost" icon="check" onClick={() => decide("approve")}>Approve</Button>
+                      <Button variant="primary" icon="cross" onClick={() => decide("deny")}>Deny</Button>
                     </span>
                   ) : (
                     <span className="text-ivory-mute">Waiting</span>
@@ -131,7 +132,7 @@ export default function PermissionGate({ onComplete }: ExhibitProps) {
       </div>
 
       {finished && (
-        <Feedback tone={harmed.length ? "bad" : "ok"} title={harmed.length ? "Damage done — and it was authorised" : `Run complete in ${MODES[mode].name} mode`}>
+        <Feedback className="mt-8" tone={harmed.length ? "bad" : "ok"} title={harmed.length ? "Damage done — and it was authorised" : `Run complete in ${MODES[mode].name} mode`}>
           {harmed.length
             ? `${harmed.map((h) => h.result).join(" ")} Every prompt you approve is a decision you own. Try again and deny anything irreversible.`
             : mode === "plan"

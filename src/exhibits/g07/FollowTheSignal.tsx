@@ -31,23 +31,27 @@ export default function FollowTheSignal({ onComplete }: ExhibitProps) {
   const done = sent >= STEPS.length;
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="space-y-3">
-          <p className="text-ivory-dim">Maya asks the assistant: <span className="text-ivory">&ldquo;{QUESTION}&rdquo;</span> Send each message yourself and watch it cross the protocol.</p>
-          <div className="flex flex-wrap gap-2"><SimLabel kind="course" compact /><SimLabel kind="fictional" compact /></div>
+    <div>
+      <Checklist
+        items={[
+          { label: "Discover the server's tools", done: sent > 3 },
+          { label: "Choose the right tool", done: sent > CHOICE_STEP },
+          { label: "Complete the round trip", done: done },
+          { label: "Try both transports", done: seen.length === 2 },
+        ]}
+      />
+
+      <div className="mt-10 flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-3xl">
+          <p className="text-sm text-ivory-mute"><span className="font-semibold text-ivory-dim">Maya</span> asks the assistant</p>
+          <blockquote className="mt-1 font-display text-2xl leading-snug text-ivory">&ldquo;{QUESTION}&rdquo;</blockquote>
+          <p className="mt-3 text-ivory-dim">Send each message yourself and watch it cross the protocol.</p>
         </div>
-        <Checklist
-          items={[
-            { label: "Discover the server's tools", done: sent > 3 },
-            { label: "Choose the right tool", done: sent > CHOICE_STEP },
-            { label: "Complete the round trip", done: done },
-            { label: "Try both transports", done: seen.length === 2 },
-          ]}
-        />
+        <div className="flex flex-wrap gap-3"><SimLabel kind="course" compact /><SimLabel kind="fictional" compact /></div>
       </div>
 
       <ChoiceChips<Transport>
+        className="mt-8"
         legend="Transport between client and server"
         value={transport}
         onChange={(t) => { setTransport(t); setSeen((s) => (s.includes(t) ? s : [...s, t])); }}
@@ -55,10 +59,10 @@ export default function FollowTheSignal({ onComplete }: ExhibitProps) {
       />
 
       {/* Sequence diagram */}
-      <div className="rounded-[14px] border hairline bg-ink-950 p-3 sm:p-5">
+      <div className="mt-10 rounded-[8px] bg-ink-950/70 p-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:p-6">
         <div className="grid grid-cols-4 gap-1 text-center">
           {PARTIES.map((p) => (
-            <div key={p.id} className="rounded-[10px] border border-line px-1 py-2">
+            <div key={p.id} className="border-b border-line/70 px-1 pb-2">
               <p className="text-sm text-ivory">{p.name}</p>
               <p className="hidden text-xs text-ivory-mute sm:block">{p.sub}</p>
             </div>
@@ -93,7 +97,7 @@ export default function FollowTheSignal({ onComplete }: ExhibitProps) {
 
       {/* The message about to be sent */}
       {!done && next && (
-        <div className="space-y-3 rounded-[14px] border border-accent/50 p-4">
+        <div className="mt-8 max-w-3xl space-y-4 border-l-2 border-accent/60 pl-5">
           <p className="eyebrow">Next · {PARTIES[col(next.from)]!.name} → {PARTIES[col(next.to)]!.name}</p>
           <p className="text-ivory">{next.title}</p>
           {atChoice ? (
@@ -113,7 +117,7 @@ export default function FollowTheSignal({ onComplete }: ExhibitProps) {
       )}
 
       {done && (
-        <Feedback tone="ok" title="Round trip complete">
+        <Feedback className="mt-8" tone="ok" title="Round trip complete">
           Ten messages: connect, discover, decide, call, query, return, answer. Claude chose the tool; the server touched the real system; the client carried every message {seen.length === 2 ? "— over whichever transport you picked." : ". Now switch the transport — the conversation stays the same."}
         </Feedback>
       )}
