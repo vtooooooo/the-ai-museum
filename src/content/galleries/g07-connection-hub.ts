@@ -1,4 +1,3 @@
-import { draftExhibit } from "../draft";
 import type { Gallery } from "../types";
 
 export const g07: Gallery = {
@@ -28,9 +27,142 @@ export const g07: Gallery = {
   onward: "Atlas can reach Nova's systems. But Maya keeps explaining the same procedures. The Skills Library awaits.",
   stamp: { label: "Connection Hub", motto: "One protocol, many connections" },
   exhibits: [
-    draftExhibit("g07", 1, "universal-connector", "The Universal Connector", "Twelve cables, or seven?"),
-    draftExhibit("g07", 2, "follow-the-signal", "Follow the Signal", "Trace one question through the protocol."),
-    draftExhibit("g07", 3, "three-doors", "Three Doors", "Tools, resources and prompts — who opens which door?"),
-    draftExhibit("g07", 4, "connection-inspector", "The Connection Inspector", "Test the connection before you trust it."),
+    {
+      id: "g07-e1",
+      galleryId: "g07",
+      number: 1,
+      slug: "universal-connector",
+      title: "The Universal Connector",
+      kicker: "Twelve cables, or seven?",
+      objective:
+        "Connect three of Nova's apps to four business systems with custom integrations, then rebuild the same network through the Model Context Protocol and compare what each costs to maintain.",
+      mechanic: "Click-to-connect switchboard",
+      learningObjectives: [
+        "Custom integrations grow as apps × systems; a shared protocol grows as apps + systems.",
+        "With MCP, each app implements a client once and each system is wrapped by a server once.",
+        "A standard layer contains the blast radius when one system changes.",
+      ],
+      completionCriteria: "All twelve custom integrations built and all seven MCP connections made.",
+      sourceConcepts: ["c7.intro", "c5.mcp"],
+      revelation: {
+        title: "A protocol is a promise both sides keep",
+        body: [
+          "The custom switchboard needed a dedicated integration for every pair: twelve pieces of code, and every one of them breaks when a system it touches changes. The MCP switchboard needed seven — one client per app, one server per system — and an API change touched only one.",
+          "That is what the course means by a standardised layer. The Model Context Protocol defines how AI applications discover and use external capabilities, so any client can talk to any server that speaks it.",
+          "Standardising the connection doesn't standardise the trust. Every server still decides what it exposes, and every connection still needs permissions — which the rest of this gallery explores.",
+        ],
+      },
+      deeper: [
+        { term: "Model Context Protocol (MCP)", definition: "An open protocol that standardises how AI applications connect to external tools, data and prompts." },
+        { term: "MCP client", definition: "The component inside a host application that connects to servers and relays their capabilities." },
+        { term: "MCP server", definition: "A program that exposes a system's capabilities — tools, resources, prompts — through the protocol." },
+      ],
+      reflection: "Which integration in your organisation breaks every time one system changes?",
+      takeaway: "Build to a shared protocol once instead of a custom bridge every time.",
+      verify: ["MCP client/server roles as described in the course's MCP materials."],
+    },
+    {
+      id: "g07-e2",
+      galleryId: "g07",
+      number: 2,
+      slug: "follow-the-signal",
+      title: "Follow the Signal",
+      kicker: "Trace one question through the protocol.",
+      objective:
+        "Send every message of one MCP round trip yourself — initialise, discover tools, choose the right one, call it, reach the real system and return the answer — then switch transports.",
+      mechanic: "Step-by-step sequence diagram",
+      learningObjectives: [
+        "Clients discover a server's capabilities before using them (list_tools).",
+        "The model chooses which tool to call; the client executes the call (call_tool).",
+        "Transports such as stdio and HTTP carry the same messages.",
+      ],
+      completionCriteria: "All ten messages sent, with the correct tool chosen, and both transports tried.",
+      sourceConcepts: ["c7.clients", "c7.clientImpl"],
+      revelation: {
+        title: "Ask, discover, decide, call",
+        body: [
+          "The answer Maya saw was one sentence. Underneath, the client connected to the server, asked what it could do, and handed that list to Claude. Claude chose the read-only check_stock tool; the client made the call; only the server touched the inventory system.",
+          "Each piece has a clear job. The host owns the conversation, the client speaks the protocol, the server wraps the real system. Claude never connects to the database directly.",
+          "Switching transport changed how the messages travelled — a local process over stdio, or a remote server over HTTP — not what they said.",
+        ],
+      },
+      deeper: [
+        { term: "list_tools()", definition: "Client call that asks a server which tools it offers, with their descriptions and input schemas." },
+        { term: "call_tool()", definition: "Client call that executes a named tool with arguments and returns its result." },
+        { term: "stdio · HTTP", definition: "Transports named in the course: a local subprocess over standard input/output, or a remote server over HTTP." },
+      ],
+      reflection: "When an assistant answers you, how would you find out which systems it actually consulted?",
+      takeaway: "The model picks the tool. The client carries the call. The server touches the system.",
+      verify: ["list_tools/call_tool method names and stdio/HTTP transports as described in the course's MCP materials."],
+    },
+    {
+      id: "g07-e3",
+      galleryId: "g07",
+      number: 3,
+      slug: "three-doors",
+      title: "Three Doors",
+      kicker: "Tools, resources and prompts — who opens which door?",
+      objective:
+        "Eight requests arrive at Nova's MCP server. Send each through the right door — Tools, Resources or Prompts — by asking who decides when it's used.",
+      mechanic: "Sort into three doors",
+      learningObjectives: [
+        "Tools are model-controlled: Claude decides when to call them.",
+        "Resources are app-controlled data, direct or templated, fetched by the application.",
+        "Prompts are user-controlled, reusable, parameterised workflows.",
+      ],
+      completionCriteria: "All eight requests placed through the correct door.",
+      sourceConcepts: ["c7.primitives", "c7.resources", "c7.prompts"],
+      revelation: {
+        title: "Who decides?",
+        body: [
+          "Each door answered the same question differently. Through Tools, the model decides — Claude calls check_stock or create_ticket when it judges it needs to. Through Resources, the application decides what data to read and include. Through Prompts, a person chooses a prepared workflow.",
+          "Resources can be direct, like a fixed shift report, or templated, like docs://manuals/{line}, and can carry text, JSON or binary content.",
+          "Getting the door right matters for safety too: an action that changes the world shouldn't be hidden behind something users think is just data.",
+        ],
+      },
+      deeper: [
+        { term: "@mcp.tool", definition: "Decorator that exposes a function as a tool; type hints and Field descriptions become its input schema." },
+        { term: "@mcp.resource", definition: "Decorator that exposes read-only data at a URI, optionally templated with parameters." },
+        { term: "@mcp.prompt", definition: "Decorator that defines a reusable, parameterised prompt that users can invoke." },
+      ],
+      reflection: "In the tools you use, which actions happen because you chose them — and which because software chose for you?",
+      takeaway: "Tools: the model decides. Resources: the app decides. Prompts: the user decides.",
+      verify: ["Model-/app-/user-controlled framing and @mcp decorators as described in the course's MCP materials."],
+    },
+    {
+      id: "g07-e4",
+      galleryId: "g07",
+      number: 4,
+      slug: "connection-inspector",
+      title: "The Connection Inspector",
+      kicker: "Test the connection before you trust it.",
+      objective:
+        "Test Nova's inventory server in an inspector: make a tool call succeed, then provoke a validation error, a missing resource and a permission failure.",
+      mechanic: "Protocol inspector",
+      learningObjectives: [
+        "Type hints become schemas that validate input before your code runs.",
+        "Resources can be missing; servers should say so rather than invent data.",
+        "A valid request can still be unauthorised — validation and permission are separate checks.",
+      ],
+      completionCriteria: "All four outcomes observed: success, validation error, resource not found and permission denied.",
+      sourceConcepts: ["c7.inspector", "c7.tools", "c7.readResource", "c7.promptClient", "c7.clientImpl", "c7.resources", "c7.prompts"],
+      revelation: {
+        title: "Every failure told you something true",
+        body: [
+          "Sending a number where the schema said string never reached the function: the type hint had become a schema, and the schema rejected it. Asking for a handbook section that doesn't exist returned an honest not-found. Reserving stock on a read-only connection was refused even though the request was perfectly formed.",
+          "That last one is the gallery's thread: correct is not the same as allowed. Validation checks the shape of a request; permissions decide whether it may run.",
+          "Testing in an inspector before connecting a model means you learn these behaviours on your terms. The client calls you used — list_tools, call_tool, read_resource, list_prompts, get_prompt — are the same ones an application uses.",
+        ],
+      },
+      deeper: [
+        { term: "MCP Inspector", definition: "A testing tool from the course for calling a server's tools, resources and prompts directly." },
+        { term: "read_resource()", definition: "Client call that fetches a resource by URI, e.g. to inject a document into a prompt." },
+        { term: "list_prompts() · get_prompt()", definition: "Client calls that discover prompts and fetch one filled in with arguments." },
+        { term: "Pydantic Field", definition: "Adds descriptions and constraints to tool parameters, refining the generated schema." },
+      ],
+      reflection: "What would you test before letting an assistant use a system on your behalf?",
+      takeaway: "Test the connection before the model relies on it.",
+      verify: ["MCP Inspector, Python decorators and client method names as described in the course's MCP materials."],
+    },
   ],
 };
