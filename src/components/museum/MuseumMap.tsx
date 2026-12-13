@@ -70,7 +70,7 @@ export function MuseumMap({ catalog }: { catalog: Catalog }) {
                       <line x1={jx} y1={jy} x2={x} y2={y} stroke={g.accent} strokeOpacity="0.4" strokeWidth="6" strokeLinecap="round" />
                       <Link
                         href={g.href}
-                        aria-label={`Gallery ${g.number}: ${g.title}, Wing ${wing.numeral} ${wing.name}. ${STATUS_TEXT[st]}. ${done} of 4 exhibits complete.`}
+                        aria-label={`Gallery ${String(g.number).padStart(2, "0")}: ${g.title}, Wing ${wing.numeral} ${wing.name}. ${STATUS_TEXT[st]}. ${done} of 4 exhibits complete.`}
                         onMouseEnter={() => setFocus(gid)}
                         onFocus={() => setFocus(gid)}
                         className="group outline-none"
@@ -160,12 +160,12 @@ export function MuseumMap({ catalog }: { catalog: Catalog }) {
         >
           Enter gallery <Icon name="arrow-right" size={16} />
         </Link>
-        <dl className="mt-6 grid grid-cols-2 gap-2 border-t hairline pt-4 text-xs text-ivory-mute">
-          <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-full border border-dashed border-ivory-mute" /> <dt>Not yet visited</dt></div>
-          <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-full border border-ivory-mute" /> <dt>Visited</dt></div>
-          <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-full border-2 border-ivory-mute border-r-transparent" /> <dt>In progress</dt></div>
-          <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-ivory-mute" /> <dt>Completed</dt></div>
-        </dl>
+        <ul aria-label="Map legend" className="mt-6 grid grid-cols-2 gap-2 border-t hairline pt-4 text-xs text-ivory-mute">
+          <li className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-full border border-dashed border-ivory-mute" /> Not yet visited</li>
+          <li className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-full border border-ivory-mute" /> Visited</li>
+          <li className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-full border-2 border-ivory-mute border-r-transparent" /> In progress</li>
+          <li className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-full bg-ivory-mute" /> Completed</li>
+        </ul>
       </aside>
     </div>
   );

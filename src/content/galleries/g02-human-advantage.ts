@@ -1,4 +1,3 @@
-import { draftExhibit } from "../draft";
 import type { Gallery } from "../types";
 
 export const g02: Gallery = {
@@ -27,9 +26,140 @@ export const g02: Gallery = {
   onward: "With clear roles agreed, Nova wants Atlas inside its own software. Wing II opens the engine room.",
   stamp: { label: "Human Advantage", motto: "Delegate execution, not responsibility" },
   exhibits: [
-    draftExhibit("g02", 1, "delegation-desk", "The Delegation Desk", "Who should do this: you, Atlas, or both?"),
-    draftExhibit("g02", 2, "instruction-studio", "The Instruction Studio", "Turn a vague request into a clear brief."),
-    draftExhibit("g02", 3, "review-room", "The Review Room", "It looks finished. Is it right?"),
-    draftExhibit("g02", 4, "builders-journey", "The Builder's Journey", "Six stages, two loops, one accountable builder."),
+    {
+      id: "g02-e1",
+      galleryId: "g02",
+      number: 1,
+      slug: "delegation-desk",
+      title: "The Delegation Desk",
+      kicker: "Who should do this: you, Atlas, or both?",
+      objective:
+        "Deal each of Nova's eight tasks to the right tray: a person, a person working with Atlas, or Atlas on its own.",
+      mechanic: "Task dealing",
+      learningObjectives: [
+        "AI is well suited to implementation and repetitive work.",
+        "Judgment, nuance and confidential information call for human ownership.",
+        "Delegating a task is not the same as delegating responsibility for it.",
+      ],
+      completionCriteria: "All eight tasks placed, with no unsafe placement.",
+      sourceConcepts: ["c2.delegation", "c2.responsible", "c1.fluency4d"],
+      revelation: {
+        title: "Delegation is a decision you own",
+        body: [
+          "The tasks that went to Atlas share a pattern: repetitive, well-defined, easy to check. The tasks that stayed with people involve judgment about other people, confidential information or consequences someone must answer for.",
+          "Most work landed in the middle. Atlas drafts, translates, compares or builds; a person reviews, decides and signs. That is responsible delegation: hand over execution, keep the judgment and the accountability.",
+          "Before delegating, ask three questions. Does this need human nuance? Does it need judgment I should own? Does it involve information that shouldn't leave approved hands?",
+        ],
+      },
+      deeper: [
+        { term: "Delegation", definition: "The first of the 4Ds: deciding which responsibilities AI should handle and which need human involvement." },
+        { term: "Responsible delegation", definition: "Weighing nuance, judgment and confidentiality before assigning a task to AI." },
+        { term: "Human-in-the-loop", definition: "A workflow where AI produces work and a person reviews or approves it before it takes effect." },
+      ],
+      reflection: "Which task on your own list would you deal to the middle tray — and who would review it?",
+      takeaway: "Hand AI the execution. Keep the judgment, the confidential and the accountable.",
+    },
+    {
+      id: "g02-e2",
+      galleryId: "g02",
+      number: 2,
+      slug: "instruction-studio",
+      title: "The Instruction Studio",
+      kicker: "Turn a vague request into a clear brief.",
+      objective:
+        "Maya's request to Atlas is vague. Add the five ingredients of a good brief one by one and watch the draft change.",
+      mechanic: "Progressive brief builder",
+      learningObjectives: [
+        "Clear description — goal, context, constraints, examples, success criteria — shapes the output.",
+        "Each ingredient fixes a specific weakness in the result.",
+        "The person asking owns the specification.",
+      ],
+      completionCriteria: "All five ingredients added and the before/after comparison viewed.",
+      sourceConcepts: ["c2.description", "c1.steerability", "c1.mitigations"],
+      revelation: {
+        title: "Most bad output starts as a vague request",
+        body: [
+          "“Write something about the safety meeting” left Atlas guessing at the audience, the purpose, the length and the format. It filled every gap with something generic.",
+          "Each ingredient closed one gap: the goal set the purpose, context supplied the facts, constraints fixed the length and tone, an example showed the format, and success criteria made ‘done’ checkable.",
+          "This is Description, the second of the 4Ds. Clear roles, format, word limits and rules are also how you make AI responses more consistent. The specification is yours to own — Atlas can't know what you didn't say.",
+        ],
+      },
+      deeper: [
+        { term: "Description", definition: "Communicating requirements clearly and comprehensively; builders own the specification." },
+        { term: "Constraints", definition: "Limits on length, tone, format or content that narrow the space of acceptable answers." },
+        { term: "Few-shot example", definition: "Showing an example of the desired output so the model can match its structure." },
+        { term: "Success criteria", definition: "A checkable definition of done, which also makes review faster." },
+      ],
+      reflection: "Think of a request you sent recently that came back wrong. Which ingredient was missing?",
+      takeaway: "Say what you want, why, for whom, within what limits — and what good looks like.",
+    },
+    {
+      id: "g02-e3",
+      galleryId: "g02",
+      number: 3,
+      slug: "review-room",
+      title: "The Review Room",
+      kicker: "It looks finished. Is it right?",
+      objective:
+        "Atlas has written Maya's supplier comparison. Check it against her brief, flag every problem and name what kind of problem it is. Then decide what happens next.",
+      mechanic: "Document review",
+      learningObjectives: [
+        "Polished output can still miss requirements, assume wrongly or miscalculate.",
+        "Discernment means checking against the brief and the evidence, not the tone.",
+        "Diligence means owning the outcome: ship, revise or rebuild.",
+      ],
+      completionCriteria: "At least four of the five problems found and correctly named, and a responsible decision taken.",
+      sourceConcepts: ["c2.discernment", "c2.diligence", "c1.behaviours", "c1.oversight"],
+      revelation: {
+        title: "Discernment, then diligence",
+        body: [
+          "The memo was well written, well formatted and wrong in five places: a requirement left out, a currency assumed, a sum miscalculated, an unsourced claim and a recommendation more confident than the evidence allows.",
+          "Finding them is Discernment: evaluating output critically, spotting gaps and blind spots, and verifying accuracy against the brief and the sources.",
+          "Deciding what to do is Diligence: taking ownership of the result. Shipping it would have put Maya's name on errors. The structure was sound, so revising was right — but when something is fundamentally off, being willing to discard it and rebuild is part of the job too.",
+        ],
+      },
+      deeper: [
+        { term: "Discernment", definition: "Critically evaluating AI output: recognising blind spots, identifying gaps and verifying accuracy." },
+        { term: "Diligence", definition: "Taking full ownership of the outcome, including discarding or rebuilding work that falls short." },
+        { term: "Overconfidence", definition: "Stating conclusions more strongly than the evidence supports — a cousin of unreliable confidence calibration." },
+      ],
+      reflection: "What does your own checklist look like before you forward something you didn't write yourself?",
+      takeaway: "Read AI output against the brief and the evidence — then own what you send.",
+    },
+    {
+      id: "g02-e4",
+      galleryId: "g02",
+      number: 4,
+      slug: "builders-journey",
+      title: "The Builder's Journey",
+      kicker: "Six stages, two loops, one accountable builder.",
+      objective:
+        "Put the six stages of building a product in order and mark who leads each. Then run the two loops of AI fluency and test what AI stands on.",
+      mechanic: "Sequencing + loop diagram",
+      learningObjectives: [
+        "Building runs from empathy and design through architecture, implementation and judgment to shipping.",
+        "Implementation is AI's strength; the other stages need human leadership.",
+        "The inner loop (description ⇄ discernment) and the outer loop (delegation ⇄ diligence) work together.",
+        "Generative AI rests on algorithms, data and compute.",
+      ],
+      completionCriteria: "Stages ordered and leads marked correctly, both loops explored, and each foundation tested.",
+      sourceConcepts: ["c2.toolkit", "c2.loops", "c2.foundations", "c1.fluency4d", "c2.principle"],
+      revelation: {
+        title: "Delegate execution, not responsibility",
+        body: [
+          "Of the six stages, only one is clearly AI-led: implementation. Understanding users, deciding what to build, structuring it, judging it and shipping it all need a person in charge — with AI assisting.",
+          "Two loops tie the 4Ds together. The inner loop is moment to moment: describe what you want, discern whether you got it, refine. The outer loop frames the whole project: decide what to delegate, and stay diligent about the result.",
+          "Underneath everything sit three foundations. Remove algorithms, data or compute and there is no generative AI at all — which is why these, not magic, explain both what AI can do and where it falls short.",
+        ],
+      },
+      deeper: [
+        { term: "Inner loop", definition: "Description + Discernment: communicate, evaluate and refine outputs." },
+        { term: "Outer loop", definition: "Delegation + Diligence: determine AI's responsibilities and maintain accountability." },
+        { term: "Builder's toolkit", definition: "Empathy, design, architecture, implementation, judgment and shipping." },
+        { term: "Foundations", definition: "Algorithms (how the model learns), data (what it learns from) and compute (the processing power to train and run it)." },
+      ],
+      reflection: "Which stage of your own work would suffer most if you handed it over entirely?",
+      takeaway: "AI accelerates implementation. Empathy, design, architecture, judgment and shipping stay yours.",
+    },
   ],
 };

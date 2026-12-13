@@ -1,4 +1,3 @@
-import { draftExhibit } from "../draft";
 import type { Gallery } from "../types";
 
 export const g03: Gallery = {
@@ -28,9 +27,146 @@ export const g03: Gallery = {
   onward: "Atlas can now be called by Nova's software. Next door, Alex teaches it to act, not just answer.",
   stamp: { label: "Engine Room", motto: "Build, scale, run" },
   exhibits: [
-    draftExhibit("g03", 1, "behind-the-conversation", "Behind the Conversation", "Assemble a request. Watch it travel."),
-    draftExhibit("g03", 2, "choose-your-engine", "Choose Your Engine", "The right model is the one that fits the job."),
-    draftExhibit("g03", 3, "build-the-platform", "Build the Platform", "Primitives, infrastructure, controls."),
-    draftExhibit("g03", 4, "resource-control-panel", "The Resource Control Panel", "Every request has a weight."),
+    {
+      id: "g03-e1",
+      galleryId: "g03",
+      number: 1,
+      slug: "behind-the-conversation",
+      title: "Behind the Conversation",
+      kicker: "Assemble a request. Watch it travel.",
+      objective:
+        "Nova's maintenance portal needs to ask Atlas to summarise a ticket. Build the request piece by piece, send it, and watch what comes back. Then break it on purpose.",
+      mechanic: "Request assembler + lifecycle animation",
+      learningObjectives: [
+        "Applications talk to an AI model through an API by sending structured requests.",
+        "A request names a model, optional system instructions, the messages and a limit on output length.",
+        "Responses report why generation stopped and how many tokens were used.",
+      ],
+      completionCriteria: "One successful request, and one failed or truncated request observed.",
+      sourceConcepts: ["c3.programmatic", "c3.control", "c4.api"],
+      revelation: {
+        title: "A chat window is just one client of the API",
+        body: [
+          "When you type into a chat interface, an application quietly builds a request like the one you assembled: which model, what instructions, which messages, how long the answer may be. Building with the platform means your own software sends those requests directly.",
+          "That gives developers control. They pick the model per task, cap token use, shape behaviour with a system prompt and read structured results — including why the model stopped and how much it used.",
+          "It also means the developer handles failures. A request without messages is rejected; a tiny output limit cuts the answer short. Both are ordinary, predictable outcomes your application must check for.",
+        ],
+      },
+      deeper: [
+        { term: "API", definition: "An application programming interface: a defined way for software to send requests to a service and receive responses." },
+        { term: "System prompt", definition: "Instructions that set the model's role and rules for the whole exchange." },
+        { term: "Messages", definition: "The conversation turns sent to the model — at minimum, one user message." },
+        { term: "max_tokens", definition: "The upper limit on how much the model may generate. Reaching it stops the response (stop reason: max_tokens)." },
+        { term: "Usage", definition: "Token counts for input and output, reported with each response; the basis for monitoring and cost." },
+      ],
+      reflection: "What would your application show a technician if the request failed?",
+      takeaway: "Applications talk to models through structured requests — and must handle every kind of answer.",
+      verify: ["Request field names follow the course's description of the Messages API; check current API documentation."],
+    },
+    {
+      id: "g03-e2",
+      galleryId: "g03",
+      number: 2,
+      slug: "choose-your-engine",
+      title: "Choose Your Engine",
+      kicker: "The right model is the one that fits the job.",
+      objective:
+        "Nova has five jobs and four engines. Match each job to a model family, weighing complexity, speed, quality, volume and cost.",
+      mechanic: "Engine matching console",
+      learningObjectives: [
+        "Model families trade intelligence against speed and cost.",
+        "Model selection is task-dependent: there is no single best model.",
+        "Over-provisioning works but costs more; under-provisioning may struggle.",
+      ],
+      completionCriteria: "Every job assigned an engine that is capable enough for it.",
+      sourceConcepts: ["c3.models", "c4.modelSelection"],
+      revelation: {
+        title: "Bigger isn't better. Fitting is better.",
+        body: [
+          "The course describes four model families. Haiku is the fastest and cheapest, built for high-volume, low-complexity work. Sonnet balances intelligence, speed and cost for everyday business tasks. Opus offers advanced intelligence at higher cost, for deep reasoning and complex coding. Fable costs more again, for the toughest challenges.",
+          "A million ticket tags a month need speed and low cost far more than brilliance. A twenty-year-old control system needs depth. Putting the biggest engine on every job works — but you pay for capacity you don't use, and often wait longer for it.",
+          "These are qualitative positions, not benchmark scores. Product line-ups change; the habit that lasts is matching the engine to the job.",
+        ],
+      },
+      deeper: [
+        { term: "Model family", definition: "A group of models with a shared position on the intelligence–speed–cost trade-off." },
+        { term: "Over-provisioning", definition: "Using a more capable (and more expensive) model than a task needs." },
+        { term: "Latency", definition: "How long a response takes. Faster models suit real-time and high-volume uses." },
+      ],
+      reflection: "Where at work do you use a sledgehammer when a screwdriver would do — or the other way round?",
+      takeaway: "Choose the model per task: as capable as the job needs, no more.",
+      verify: ["Model families and their positioning are as described in the course materials; verify the current line-up."],
+    },
+    {
+      id: "g03-e3",
+      galleryId: "g03",
+      number: 3,
+      slug: "build-the-platform",
+      title: "Build the Platform",
+      kicker: "Primitives, infrastructure, controls.",
+      objective:
+        "Assemble Nova's AI platform from twelve components, placing each in the right layer. Then see whether it survives launch day, a surge in demand and Sarah's audit.",
+      mechanic: "Layered assembly puzzle",
+      learningObjectives: [
+        "Primitives (messages, tools, files, web search, MCP) are what you build with.",
+        "Infrastructure (managed agents, retries, queues, memory) is what lets it scale.",
+        "Controls (dashboards, evaluations, workspaces) are how you manage and govern it.",
+      ],
+      completionCriteria: "All twelve components in the correct layer, and all three moments passed.",
+      sourceConcepts: ["c3.layers", "c3.principle"],
+      revelation: {
+        title: "Build with primitives, scale with infrastructure, run with controls",
+        body: [
+          "Launch day only needed the primitives: a way to send messages, call tools, handle files, search and connect. That's enough to build something that works.",
+          "Ten times the traffic needed infrastructure: queues to absorb spikes, retries for the inevitable failures, memory and managed agents for longer work. Without it, a working app falls over at scale.",
+          "Sarah's audit needed controls: dashboards to see usage, evaluations to check quality and workspaces to separate teams and permissions. Without them, nobody can govern what has been built.",
+        ],
+      },
+      deeper: [
+        { term: "Primitives", definition: "Course examples: Messages API, tools, files, web search, MCP." },
+        { term: "Infrastructure", definition: "Course examples: managed agents, retries, queues, memory." },
+        { term: "Controls", definition: "Course examples: dashboards, evaluations, workspaces." },
+        { term: "Evaluation", definition: "Systematically testing outputs against criteria to measure quality over time." },
+      ],
+      reflection: "Which layer is usually forgotten when your organisation launches something new?",
+      takeaway: "A demo needs primitives. A product also needs infrastructure and controls.",
+      verify: ["Layer membership of each component follows the course's three-layer description."],
+    },
+    {
+      id: "g03-e4",
+      galleryId: "g03",
+      number: 4,
+      slug: "resource-control-panel",
+      title: "The Resource Control Panel",
+      kicker: "Every request has a weight.",
+      objective:
+        "Nova must classify 50,000 support tickets a day within a fixed daily usage budget. Adjust the controls until every ticket is processed within budget. Then name the tools on the operator's desk.",
+      mechanic: "Control panel simulation",
+      learningObjectives: [
+        "Usage grows with volume, input size, output size and model choice.",
+        "Prompt caching and usage limits are operational controls.",
+        "APIs, SDKs, command-line tools and a management console each play a different role.",
+      ],
+      completionCriteria: "All 50,000 tickets processed within the daily budget, and the four tools matched.",
+      sourceConcepts: ["c3.components", "c3.control", "c3.models"],
+      revelation: {
+        title: "Usage is designed, not discovered",
+        body: [
+          "Every request carries a weight: the tokens going in, the tokens coming out, multiplied by the volume and by the engine you chose. Long instructions repeated fifty thousand times a day add up fast.",
+          "You found several ways to the budget: a lighter model for a simple task, shorter outputs, or caching the repeated part of the prompt. A usage limit doesn't make anything cheaper — it stops surprises, at the cost of throttling work when you hit it.",
+          "Developers reach the platform through the API directly, through SDKs in their programming language, through command-line tools and through a console for API keys, usage monitoring and prompt testing.",
+        ],
+      },
+      deeper: [
+        { term: "Token consumption", definition: "Input plus output tokens across all requests — the core driver of usage." },
+        { term: "Prompt caching", definition: "Reusing the processed form of a repeated prompt prefix so it costs less and returns faster." },
+        { term: "Usage limit", definition: "A cap that prevents runaway consumption; requests beyond it are throttled." },
+        { term: "SDK", definition: "A software development kit: libraries that wrap the API for a programming language." },
+        { term: "Console", definition: "A management interface for keys, usage monitoring and prompt testing." },
+      ],
+      reflection: "If your team's AI usage doubled next month, would anyone notice — and who would decide whether that's good?",
+      takeaway: "Volume × size × model. Design for it, monitor it, cap it.",
+      verify: ["Usage units are illustrative weights, not prices. Platform components are as described in the course."],
+    },
   ],
 };

@@ -29,4 +29,32 @@ test.describe("Mobile", () => {
       expect(overflow, p).toBeLessThanOrEqual(1);
     }
   });
+
+  test("every gallery and exhibit fits the phone width", async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.goto("/map");
+    const galleries = await page.locator("a[data-directory-gallery]").evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).pathname))]);
+    expect(galleries).toHaveLength(10);
+    for (const g of galleries.filter((p) => /^\/galleries\/[^/]+$/.test(p))) {
+      await page.goto(g);
+      const exhibits = await page.getByRole("link", { name: /^Exhibit [1-4]:/ }).evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).pathname));
+      expect(exhibits, g).toHaveLength(4);
+      for (const p of [g, ...exhibits]) {
+        if (p !== g) await page.goto(p);
+        await expect(page.locator("main")).toBeVisible();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, p).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("header navigation fits a 320px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+    for (const name of ["Map", "Passport", "About"]) {
+      const box = await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).boundingBox();
+      expect(box, name).not.toBeNull();
+      expect(box!.x + box!.width, name).toBeLessThanOrEqual(320);
+    }
+  });
 });

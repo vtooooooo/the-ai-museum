@@ -2,7 +2,7 @@
 
 ## Stack (installed versions)
 
-Next.js 16 (App Router, static generation) · React 19 · TypeScript 5.9 strict (+ `noUncheckedIndexedAccess`) · Tailwind CSS 4 · Motion 15 (`motion/react`) · Fontsource variable fonts (self-hosted, no runtime font requests) · Vitest 5 + Testing Library (unit/integration) · Playwright 1.63 (end-to-end, desktop + mobile).
+Next.js 16 (App Router, static generation) · React 19 · TypeScript 5.9 strict (+ `noUncheckedIndexedAccess`) · Tailwind CSS 4 · Motion 15 (`motion/react`) · Fontsource variable font files loaded through `next/font/local` (self-hosted latin subset, preloaded, size-matched fallbacks; no third-party font requests) · Vitest 5 + Testing Library (unit/integration) · Playwright 1.63 (end-to-end, desktop + mobile).
 
 No backend, database, auth, API keys or AI calls. Every route is prerendered at build time; the only runtime state is the visitor's progress in `localStorage`.
 

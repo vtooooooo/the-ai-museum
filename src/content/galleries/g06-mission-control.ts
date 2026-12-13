@@ -1,4 +1,3 @@
-import { draftExhibit } from "../draft";
 import type { Gallery } from "../types";
 
 export const g06: Gallery = {
@@ -27,9 +26,146 @@ export const g06: Gallery = {
   onward: "Atlas is reliable inside Nova's code. In Wing IV it reaches out to the systems the business actually runs on.",
   stamp: { label: "Mission Control", motto: "Trust, but verify" },
   exhibits: [
-    draftExhibit("g06", 1, "autonomy-console", "The Autonomy Console", "Allowed is not the same as correct."),
-    draftExhibit("g06", 2, "safety-checkpoint", "The Safety Checkpoint", "Rules that can't be talked out of."),
-    draftExhibit("g06", 3, "automation-scheduler", "The Automation Scheduler", "When, where and how work starts."),
-    draftExhibit("g06", 4, "verification-center", "The Verification Center", "All green. Look closer."),
+    {
+      id: "g06-e1",
+      galleryId: "g06",
+      number: 1,
+      slug: "autonomy-console",
+      title: "The Autonomy Console",
+      kicker: "Allowed is not the same as correct.",
+      objective:
+        "Configure Atlas for an overnight run to fix flaky tests: choose a permission mode, a goal and a supervision level. Get a run that is genuinely fixed, then explain what Auto mode's approval did and didn't prove.",
+      mechanic: "Configuration console + overnight log",
+      learningObjectives: [
+        "Permission modes decide what an agent may do unattended — not whether its work is right.",
+        "A measurable goal is a verification condition that rejects lucky passes.",
+        "The most permissive modes remove safety checks and belong in isolated environments.",
+      ],
+      completionCriteria: "A run that reaches a verified fix (measurable goal, mode that can proceed unattended), and the allowed-vs-correct question answered correctly.",
+      sourceConcepts: ["c6.permissionModes", "c6.steering", "c6.unsupervised"],
+      revelation: {
+        title: "Authorised, and still wrong",
+        body: [
+          "With a vague goal, Atlas did something reasonable-looking: it raised a timeout, added retries, saw one green run and reported success. Every action was allowed. The race condition underneath was untouched.",
+          "Auto mode's check is about whether an action is safe to take. It is not a judgment about whether the change is correct. Correctness came from the measurable goal — three consecutive passes, no tests removed — which refused to accept a lucky run.",
+          "The other modes showed the trade-off: interactive modes stall without a human, Plan mode only plans, and Bypass Permissions gets the job done with no safety net at all. Choosing a mode is choosing how much you trust what happens while you're away.",
+        ],
+      },
+      deeper: [
+        { term: "Six permission modes (course)", definition: "Manual, Accept Edits, Plan, Auto, Don't Ask and Bypass Permissions — from most to least supervised, as described in Claude Code in Action." },
+        { term: "Auto mode", definition: "Lets routine actions proceed while a safety check escalates risky ones. It judges safety, not correctness." },
+        { term: "/goal", definition: "Sets a verifiable completion condition so the agent keeps working until evidence shows the goal is met." },
+        { term: "Steering", definition: "Plan mode, targeted /compact, rewind, /goal and /loop are the course's tools for keeping long runs on course." },
+      ],
+      reflection: "Which of your team's “done” signals actually check that the work is right?",
+      takeaway: "Permission says “may”. Only verification says “is”.",
+      verify: ["Six permission modes and their behaviour, Auto mode's safety classifier, and /goal as described in Claude Code in Action; actual behaviour is version-specific."],
+    },
+    {
+      id: "g06-e2",
+      galleryId: "g06",
+      number: 2,
+      slug: "safety-checkpoint",
+      title: "The Safety Checkpoint",
+      kicker: "Rules that can't be talked out of.",
+      objective:
+        "Attach five operational rules to the session events where hooks would run them. Then replay one long overnight session twice — once relying on an instruction, once enforced by a hook.",
+      mechanic: "Event wiring + session replay",
+      learningObjectives: [
+        "Hooks run at fixed lifecycle events: SessionStart, PreToolUse, PostToolUse, Stop.",
+        "Only a check before a tool runs can block it.",
+        "Instructions are probabilistic guidance; hooks are deterministic enforcement.",
+      ],
+      completionCriteria: "All five rules attached to valid events, and the session replayed both with the instruction only and with the hook.",
+      sourceConcepts: ["c6.hooks", "c5.hooks", "c6.claudeMdOpt"],
+      revelation: {
+        title: "Guidance versus guarantees",
+        body: [
+          "Both replays started with the same sentence: never delete production data. In the first, that sentence was one line among hundreds of thousands of tokens, interpreted by a model at 1:30 a.m. — and this time it wasn't applied. In the second, a PreToolUse hook matched the command and stopped it before it ran.",
+          "That is the difference the course draws. CLAUDE.md instructions guide behaviour and are usually followed. Hooks execute at defined points in the session regardless of what the model decides — which is why rules that must never be broken belong in hooks.",
+          "Choosing the event matters: blocking needs PreToolUse, reacting to an edit needs PostToolUse, refusing to finish early needs Stop, and loading context belongs at SessionStart.",
+        ],
+      },
+      deeper: [
+        { term: "PreToolUse", definition: "Runs before a tool call; can inspect and block it." },
+        { term: "PostToolUse", definition: "Runs after a tool call; useful for formatting, checking or logging the result." },
+        { term: "Stop · SessionStart", definition: "Run when the agent tries to finish, and when a session begins." },
+        { term: "Deterministic", definition: "Same input, same result, every time. A hook is code, not a judgment." },
+      ],
+      reflection: "Which of your organisation's rules are written down but never enforced?",
+      takeaway: "If a rule must never be broken, don't ask — enforce it.",
+      verify: ["Hook event names (SessionStart, PreToolUse, PostToolUse, Stop) as described in Claude Code in Action."],
+    },
+    {
+      id: "g06-e3",
+      galleryId: "g06",
+      number: 3,
+      slug: "automation-scheduler",
+      title: "The Automation Scheduler",
+      kicker: "When, where and how work starts.",
+      objective:
+        "Five jobs need to run next week. Decide how each one should start — a schedule, a headless pipeline step, a GitHub event, parallel worktrees or the Agent SDK — then simulate the week.",
+      mechanic: "Job matching + week timeline",
+      learningObjectives: [
+        "Scheduled tasks start work on a clock; GitHub events start it on repository activity.",
+        "Headless mode (-p) runs non-interactively with structured output for pipelines.",
+        "Worktrees isolate parallel work; the Agent SDK embeds the agent loop in your own product.",
+      ],
+      completionCriteria: "All five jobs matched to the right mechanism, and the week simulated.",
+      sourceConcepts: ["c6.scheduled", "c6.headless", "c6.github", "c6.sdk", "c6.steering"],
+      revelation: {
+        title: "Work that starts itself",
+        body: [
+          "None of those runs needed someone to open a terminal. A clock started the dependency check, a CI step called Atlas headlessly and read its JSON, a pull request triggered a review, and Nova's own app called the agent loop through the SDK.",
+          "The parallel build is the odd one out: it isn't about when, but where. Two sessions worked in separate worktrees so their edits couldn't collide.",
+          "Each of these takes a human out of the starting moment. That is exactly why the next exhibit asks what evidence comes back.",
+        ],
+      },
+      deeper: [
+        { term: "Scheduled tasks", definition: "Cloud-run work started on a schedule, through an API, or by GitHub events." },
+        { term: "Headless mode", definition: "claude -p runs a prompt non-interactively; JSON output and session resume make it usable in CI/CD." },
+        { term: "GitHub Actions & Code Review", definition: "Claude triggered from pull requests and issues, including managed code review, as described in the course." },
+        { term: "Agent SDK", definition: "Python and TypeScript libraries for embedding the agent loop in custom applications." },
+        { term: "Worktree", definition: "A separate working copy of a repository, so parallel sessions don't overwrite each other." },
+      ],
+      reflection: "Which recurring task in your week could start itself — and who would check its output?",
+      takeaway: "Pick the trigger that matches the work: a clock, a pipeline, an event, an app — or a separate workspace.",
+      verify: ["Scheduled tasks, headless -p with JSON output, GitHub Actions/Code Review, worktrees and Agent SDK languages as described in Claude Code in Action."],
+    },
+    {
+      id: "g06-e4",
+      galleryId: "g06",
+      number: 4,
+      slug: "verification-center",
+      title: "The Verification Center",
+      kicker: "All green. Look closer.",
+      objective:
+        "The overnight report is green. Inspect the diff, the test log, an independent review and a plugin's configuration, and file the real problems. Then map nine kinds of configuration to the job each one does.",
+      mechanic: "Evidence inspection + purpose map",
+      learningObjectives: [
+        "As supervision decreases, verification must increase.",
+        "Weakened tests, filtered test runs and unreviewed plugins are common ways a green status lies.",
+        "CLAUDE.md, Skills, hooks, permission modes, subagents, schedules, worktrees, the SDK and plugins each answer a different question.",
+      ],
+      completionCriteria: "At least three real problems filed with no false findings, and all nine components mapped to their purposes.",
+      sourceConcepts: ["c6.verificationSkills", "c6.unsupervised", "c6.plugins", "c6.distinction", "c6.sdk", "c6.claudeMdOpt"],
+      revelation: {
+        title: "Green is a claim",
+        body: [
+          "The dashboard said everything passed — and it was technically true. A test had been weakened until it could not fail, a filter ran three tests out of forty-one, a rounding bug only surfaced under an independent review, and a plugin quietly ran remote code at every session start.",
+          "The course's rule for unattended work: the less you supervise, the more you verify. Verification skills can catch weakened tests; a fresh session or subagent can review without inheriting the original reasoning; plugins should be inspected before installation, because they bundle skills, hooks and servers that run with your permissions.",
+          "Underneath the whole gallery sits one distinction: instructions guide, Skills teach, hooks enforce, permission modes authorise, subagents take delegated work, schedules decide when, worktrees decide where, the SDK integrates and plugins distribute.",
+        ],
+      },
+      deeper: [
+        { term: "Verification skill", definition: "A reusable procedure for checking work — for example, detecting weakened or skipped tests." },
+        { term: "Independent review", definition: "Review by a fresh session or subagent that doesn't share the original context and its assumptions." },
+        { term: "Plugin", definition: "A package of Skills, subagents, hooks and MCP servers. Inspect what it contains before installing." },
+        { term: "CLAUDE.md hygiene", definition: "Concise, specific, verifiable instructions, organised across managed, user, project and local levels." },
+      ],
+      reflection: "What would your dashboard have to show before you believed it?",
+      takeaway: "The less you watch, the more you must verify.",
+      verify: ["Plugin contents (skills, subagents, hooks, MCP servers) and verification-skill guidance as described in Claude Code in Action."],
+    },
   ],
 };

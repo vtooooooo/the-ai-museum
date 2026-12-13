@@ -9,7 +9,7 @@ type Size = "sm" | "md" | "lg";
 const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background,color,border-color,transform] duration-150 ease-[var(--ease-museum)] disabled:cursor-not-allowed disabled:opacity-45 select-none";
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-ink-950 hover:brightness-110 active:scale-[0.98]",
+  primary: "bg-accent text-ink-950 hover:brightness-110 active:scale-[0.98] disabled:bg-ink-700 disabled:text-ivory-mute disabled:opacity-100 disabled:hover:brightness-100 disabled:active:scale-100",
   secondary: "border border-accent/60 text-ivory hover:bg-accent-soft hover:border-accent",
   ghost: "border border-line text-ivory-dim hover:text-ivory hover:border-ivory-mute",
   quiet: "text-ivory-dim hover:text-ivory underline-offset-4 hover:underline",

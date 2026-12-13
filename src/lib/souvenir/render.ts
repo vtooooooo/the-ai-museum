@@ -42,25 +42,36 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-async function ensureFonts() {
+interface FontStacks {
+  display: string;
+  sans: string;
+  mono: string;
+}
+
+/** Read the site's font stacks from CSS (next/font generates the family names). */
+function fontStacks(): FontStacks {
+  const fallback = { display: "Georgia, serif", sans: "system-ui, sans-serif", mono: "ui-monospace, monospace" };
+  if (typeof document === "undefined") return fallback;
+  const css = getComputedStyle(document.documentElement);
+  const read = (v: string, f: string) => css.getPropertyValue(v).trim() || f;
+  return { display: read("--font-display", fallback.display), sans: read("--font-sans", fallback.sans), mono: read("--font-mono", fallback.mono) };
+}
+
+async function ensureFonts(f: FontStacks) {
   if (typeof document === "undefined" || !("fonts" in document)) return;
   try {
-    await Promise.all([
-      document.fonts.load('400 64px "Fraunces Variable"'),
-      document.fonts.load('400 20px "Inter Variable"'),
-      document.fonts.load('400 14px "JetBrains Mono Variable"'),
-    ]);
+    await Promise.all([document.fonts.load(`400 64px ${f.display}`), document.fonts.load(`400 20px ${f.sans}`), document.fonts.load(`400 14px ${f.mono}`)]);
   } catch {
     /* fall back to system fonts */
   }
 }
 
-const DISPLAY = '"Fraunces Variable", Georgia, serif';
-const SANS = '"Inter Variable", system-ui, sans-serif';
-const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
-
 export async function renderSouvenir(canvas: HTMLCanvasElement, data: SouvenirData): Promise<void> {
-  await ensureFonts();
+  const fonts = fontStacks();
+  const DISPLAY = fonts.display;
+  const SANS = fonts.sans;
+  const MONO = fonts.mono;
+  await ensureFonts(fonts);
   const { width: W, height: H } = SOUVENIR_SIZE;
   canvas.width = W;
   canvas.height = H;
