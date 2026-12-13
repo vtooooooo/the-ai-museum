@@ -63,7 +63,7 @@ Rules: one display line per view; eyebrows only where they orient ("Wing II · G
 ## Components (shared, `src/components`)
 
 - **Chrome:** `SiteHeader` (logo, Map, Passport, About, progress ring), `Breadcrumbs`, `SkipLink`, `SiteFooter`.
-- **Museum:** `GalleryHero` (motif + atmosphere), `StoryScene` (dialogue, skippable), `ExhibitPath` (four connected rooms), `ExhibitShell` (objective → stage → consequence → revelation → deeper → reflection → next), `StampSeal`, `AtlasOrb` (rings = capability level), `CharacterGlyph`.
+- **Museum:** `GalleryHero` (motif + atmosphere), `Encounter` (a short arrival scene; characters introduced in passing, where relevant), `ExhibitPath` (four rooms, any order), `ExhibitNav` (gallery link · 01–04 selector · map), `ExhibitShell` (arrive → interact → discover → continue), `ExhibitPart` (progressive, never-locked parts), `StampSeal`, `AtlasOrb` (rings = capability level), `CharacterGlyph`.
 - **Interaction primitives:** `ChoiceChips` (radio-like), `SortBoard` (click-to-assign trays with optional drag; keyboard: select item, choose tray), `Slider` (labelled, value text), `Toggle`, `Stepper` (sequential stages), `Meter`, `SimLabel` (simulation/fiction/illustrative badges), `Feedback` (live region with icon + text), `CodeBlock`, `Disclosure`.
 - Exhibits compose primitives with bespoke SVG; they must not all look like card grids.
 

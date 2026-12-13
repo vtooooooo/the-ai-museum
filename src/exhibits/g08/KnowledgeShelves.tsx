@@ -108,11 +108,11 @@ export default function KnowledgeShelves({ onComplete }: ExhibitProps) {
             const here = VOLUMES.filter((v) => placement[v.id] === s);
             return (
               <div key={s} className="flex flex-col">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <div>
                   <p className="font-display text-lg text-ivory">
                     {SHELVES[s].name} <span className="font-mono text-xs text-ivory-mute">{SHELVES[s].path}</span>
                   </p>
-                  <span className="text-xs text-ivory-mute">{SHELVES[s].hint}</span>
+                  <p className="mt-0.5 text-xs text-ivory-mute">{SHELVES[s].hint}</p>
                 </div>
                 <div className="mt-3 flex min-h-36 flex-wrap items-end gap-2 px-2">
                   {here.length ? here.map((v) => spine(v.id)) : <span className="self-center text-xs text-ivory-mute">Empty shelf</span>}

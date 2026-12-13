@@ -33,7 +33,7 @@ src/
     registry.ts                merges the ten gallery registries
   components/
     chrome/                    header, footer, breadcrumbs, skip link
-    museum/                    GalleryHero, StoryScene, ExhibitPath, ExhibitShell, StampSeal, AtlasOrb, CharacterGlyph, Motif, MuseumMap
+    museum/                    GalleryHero, Encounter, ExhibitPath, ExhibitNav, ExhibitShell, StampSeal, AtlasOrb, CharacterGlyph, Motif, MuseumMap
     ui/                        interaction primitives (ChoiceChips, SortBoard, Slider, Toggle, Meter, Feedback, SimLabel, Disclosure, CodeBlock, Button)
   lib/
     progress/                  schema.ts (versioned, validated) · storage.ts (safe localStorage) · store.ts (external store) · hooks.ts · derive.ts
