@@ -24,9 +24,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-ink-950/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5 rounded-md" aria-label="The AI Museum — entrance">
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md sm:gap-2.5" aria-label="The AI Museum — entrance">
           <LogoMark />
-          <span className="font-display text-lg tracking-tight text-ivory">
+          <span className="whitespace-nowrap font-display text-base tracking-tight text-ivory sm:text-lg">
             The AI Museum
           </span>
         </Link>
