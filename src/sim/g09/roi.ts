@@ -29,6 +29,8 @@ export const CONSTANTS = {
   costPerDefect: 1_200,
   seats: 18,
   seatCostPerMonth: 120,
+  /** Training, champions' time, admin and support for the pilot cohort. */
+  enablementPerMonth: 6_000,
 };
 
 export const ASSUMED: Inputs = {
@@ -88,7 +90,7 @@ export function score(i: Inputs): Scorecard {
   const productivityValue = hoursSaved * c.hourlyCost;
   const qualityValue = Math.max(0, i.defectsBefore - i.defectsAfter) * c.costPerDefect;
   const monthlyValue = productivityValue + qualityValue;
-  const monthlyCost = c.seats * c.seatCostPerMonth;
+  const monthlyCost = c.seats * c.seatCostPerMonth + c.enablementPerMonth;
   return {
     hoursSaved: round(hoursSaved),
     productivityValue: round(productivityValue),
@@ -110,7 +112,7 @@ export const FORMULAS = [
   "hours saved / month = (hours before − hours after) × modules per month × adoption rate",
   "productivity value = hours saved × hourly cost",
   "quality value = (defects before − defects after) × cost per defect",
-  "monthly cost = seats × seat cost",
+  "monthly cost = seats × seat cost + enablement & support",
   "ROI % = (productivity value + quality value − monthly cost) ÷ monthly cost × 100",
 ];
 

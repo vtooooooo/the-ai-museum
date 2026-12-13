@@ -162,7 +162,7 @@ export default function ProveTheValue({ onComplete }: ExhibitProps) {
             <li>
               quality value = ({inputs.defectsBefore} − {inputs.defectsAfter}) × {gbp(c.costPerDefect)} = <span className="text-ivory">{gbp(s.qualityValue)}</span>
             </li>
-            <li>monthly cost = {c.seats} seats × {gbp(c.seatCostPerMonth)} = <span className="text-ivory">{gbp(s.monthlyCost)}</span></li>
+            <li>monthly cost = {c.seats} seats × {gbp(c.seatCostPerMonth)} + {gbp(c.enablementPerMonth)} enablement &amp; support = <span className="text-ivory">{gbp(s.monthlyCost)}</span></li>
             <li>
               ROI = ({gbp(s.monthlyValue)} − {gbp(s.monthlyCost)}) ÷ {gbp(s.monthlyCost)} = <span className="text-accent">{s.roiPercent}%</span>
             </li>

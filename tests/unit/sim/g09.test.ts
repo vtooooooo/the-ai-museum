@@ -80,8 +80,8 @@ describe("g09-e3 prove the value", () => {
     expect(s.hoursSaved).toBe(175);
     expect(s.productivityValue).toBe(14875);
     expect(s.qualityValue).toBe(3600);
-    expect(s.monthlyCost).toBe(2160);
-    expect(s.roiPercent).toBe(Math.round(((14875 + 3600 - 2160) / 2160) * 100));
+    expect(s.monthlyCost).toBe(8160); // 18 seats × £120 + £6,000 enablement & support
+    expect(s.roiPercent).toBe(Math.round(((14875 + 3600 - 8160) / 8160) * 100));
     expect(s.sentimentChange).toBe(0.8);
   });
   it("measuring replaces only that category's inputs", () => {

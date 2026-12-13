@@ -64,18 +64,18 @@ test.describe("Gallery 09 — The Delivery Studio", () => {
   test("e3 Prove the Value: measuring all four is not enough until the formulas are viewed", async ({ page }) => {
     await openExhibit(page, G, "prove-the-value");
     const roi = page.getByRole("complementary", { name: "ROI scorecard" });
-    await expect(roi).toContainText("2108%");
+    await expect(roi).toContainText("485%");
     await page.getByRole("slider", { name: "Assumed hours after (per module)" }).fill("1");
-    await expect(roi).toContainText("2581%");
+    await expect(roi).toContainText("610%");
     await page.getByRole("button", { name: "Measure developer productivity in the pilot" }).click();
     await expect(page.getByText("Part evidence, part hope")).toBeVisible();
     for (const c of ["code quality", "usage & adoption", "developer sentiment"]) {
       await page.getByRole("button", { name: `Measure ${c} in the pilot` }).click();
     }
-    await expect(page.getByText("From 2581% assumed to 755% measured")).toBeVisible();
+    await expect(page.getByText("From 610% assumed to 126% measured")).toBeVisible();
     await expectNotComplete(page);
     await page.getByRole("button", { name: /Show the formulas/ }).click();
-    await expect(page.getByText(/ROI = \(£18,475 − £2,160\)/)).toBeVisible();
+    await expect(page.getByText(/ROI = \(£18,475 − £8,160\)/)).toBeVisible();
     await expectExhibitComplete(page);
   });
 
