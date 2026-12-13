@@ -56,7 +56,7 @@ export function ExhibitNav({
                   data-exhibit-step={e.id}
                   data-done={done}
                   className={cn(
-                    "flex h-9 min-w-9 items-center justify-center rounded-full px-2 font-mono text-xs transition-colors",
+                    "flex h-11 min-w-11 items-center justify-center rounded-full px-2 font-mono text-xs transition-colors",
                     current ? "bg-accent text-ink-950" : done ? "text-accent hover:bg-accent-soft" : "text-ivory-mute hover:bg-ivory/[0.05] hover:text-ivory",
                   )}
                 >

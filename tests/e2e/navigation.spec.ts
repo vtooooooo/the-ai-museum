@@ -6,14 +6,52 @@ const GALLERY_SLUGS = [
 ];
 
 test.describe("Navigation", () => {
-  test("entrance shows identity, wings preview and map access", async ({ page }) => {
+  test("entrance: identity, timeline, begin your journey, map access — and no collection or cast sections", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("The AI");
     await expect(page.getByText("From artificial intelligence to human possibility.").first()).toBeVisible();
-    for (const w of ["Discovery", "Technology", "Engineering", "Connection", "Transformation"]) {
-      await expect(page.getByRole("link", { name: new RegExp(w) }).first()).toBeVisible();
-    }
+    await expect(page.getByRole("heading", { level: 2, name: "The Evolution of Intelligence" })).toBeVisible();
+    await expect(page.getByText("From a question about machines to a transformation of human possibility.")).toBeVisible();
+    await expect(page.getByText("The next chapter is yours to explore.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Begin your journey" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Enter Gallery 01" })).toHaveAttribute("href", "/galleries/hall-of-intelligence");
+    await expect(page.getByRole("main").getByRole("link", { name: "Museum map" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Five wings, one journey" })).toHaveCount(0);
+    await expect(page.getByText("Nova Industries")).toHaveCount(0);
     await expect(page.getByTestId("continue")).toHaveCount(0); // first-time visitor
+  });
+
+  test("timeline is keyboard navigable and shows one milestone at a time", async ({ page }) => {
+    await page.goto("/");
+    const tabs = page.getByRole("tablist", { name: "Milestones" }).getByRole("tab");
+    await expect(tabs).toHaveCount(6);
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+    const panel = page.getByRole("tabpanel");
+    await expect(panel).toContainText("Can machines think?");
+    await tabs.first().focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('[data-milestone="1956"]')).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator('[data-milestone="1956"]')).toBeFocused();
+    await expect(panel).toContainText("The birth of AI");
+    await page.keyboard.press("End");
+    await expect(page.locator('[data-milestone="today"]')).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toContainText("The agentic era");
+    await page.keyboard.press("Home");
+    await expect(panel).toContainText("Can machines think?");
+    await page.locator('[data-milestone="1997"]').click();
+    await expect(panel).toContainText("Deep Blue");
+    await page.getByRole("button", { name: "Later milestone" }).click();
+    await expect(panel).toContainText("Attention Is All You Need");
+  });
+
+  test("footer is minimal: About, the real GitHub repository, creator and copyright", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link")).toHaveCount(2);
+    await expect(footer.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    await expect(footer.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/vtooooooo/the-ai-museum");
+    await expect(footer).toContainText("Designed & developed by Vittu Ramadasu Darshan");
+    await expect(footer).toContainText("© 2026 The AI Museum");
   });
 
   test("Step inside opens the first gallery", async ({ page }) => {
@@ -23,11 +61,12 @@ test.describe("Navigation", () => {
     await expect(page.getByRole("heading", { level: 1, name: "The Hall of Intelligence" })).toBeVisible();
   });
 
-  test("map links every gallery and the directory mirrors it", async ({ page }) => {
+  test("map links every gallery by name, without a separate directory", async ({ page }) => {
     await page.goto("/map");
     const rooms = page.locator("[data-map-room]");
     await expect(rooms).toHaveCount(10);
-    await expect(page.locator("[data-directory-gallery]")).toHaveCount(10);
+    await expect(page.getByRole("link", { name: /^Gallery \d\d: .+ exhibits complete\.$/ })).toHaveCount(10);
+    await expect(page.getByRole("heading", { name: "Directory" })).toHaveCount(0);
     await page.locator('[data-map-room="g07"]').focus();
     await expect(page.getByRole("heading", { level: 2, name: "The Connection Hub" })).toBeVisible();
     await page.locator('[data-map-room="g07"]').click();
@@ -64,10 +103,10 @@ test.describe("Navigation", () => {
     }
   });
 
-  test("direct exhibit links, breadcrumbs, and browser back/forward", async ({ page }) => {
+  test("direct exhibit links, gallery link, and browser back/forward", async ({ page }) => {
     await page.goto("/galleries/hall-of-intelligence/memory-chamber");
     await expect(page.locator("#exhibit-title")).toHaveText("The Memory Chamber");
-    await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "The Hall of Intelligence" }).click();
+    await page.getByRole("navigation", { name: "Exhibits in this gallery" }).getByRole("link", { name: /The Hall of Intelligence/ }).click();
     await expect(page).toHaveURL(/hall-of-intelligence$/);
     await page.getByRole("link", { name: /^Exhibit 4:/ }).click();
     await expect(page).toHaveURL(/two-kinds-of-intelligence$/);
@@ -87,16 +126,33 @@ test.describe("Navigation", () => {
     }
   });
 
-  test("story scene can be skipped and replayed; never blocks exhibits", async ({ page }) => {
+  test("gallery arrival: a short scene, then the exhibits — nothing blocks them", async ({ page }) => {
     await page.goto("/galleries/engine-room");
+    const scene = page.getByRole("figure", { name: "The scene" });
+    await expect(scene).toBeVisible();
+    await expect(scene.getByRole("listitem").first()).toBeVisible();
     await expect(page.getByRole("link", { name: /^Exhibit 1:/ })).toBeVisible();
-    await page.getByRole("button", { name: "Skip scene" }).click();
-    await page.getByRole("button", { name: "Close scene" }).click();
-    await expect(page.getByRole("button", { name: "Replay scene" })).toBeVisible();
-    await page.reload();
-    await expect(page.getByRole("button", { name: "Replay scene" })).toBeVisible();
-    await page.getByRole("button", { name: "Replay scene" }).click();
-    await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+    await page.getByRole("link", { name: "Enter the first exhibit" }).click();
+    await expect(page).toHaveURL(/engine-room\/[a-z-]+$/);
+    await expect(page.locator('[data-exhibit-step][aria-current="page"]')).toHaveCount(1);
+  });
+
+  test("exhibits: free selection, previous and next, onwards to the next gallery", async ({ page }) => {
+    await page.goto("/galleries/hall-of-intelligence/prediction-machine");
+    const strip = page.getByRole("navigation", { name: "Exhibits in this gallery" });
+    await expect(strip.locator("[data-exhibit-step]")).toHaveCount(4);
+    await strip.getByRole("link", { name: /^Exhibit 3:/ }).click();
+    await expect(page.locator("#exhibit-title")).toHaveText("The Memory Chamber");
+    const cont = page.getByRole("navigation", { name: "Continue" });
+    await cont.getByRole("link", { name: /Confidence Trap/ }).click();
+    await expect(page.locator("#exhibit-title")).toHaveText("The Confidence Trap");
+    await page.goto("/galleries/hall-of-intelligence/two-kinds-of-intelligence");
+    await page.getByRole("navigation", { name: "Continue" }).getByRole("link", { name: /Human Advantage/ }).click();
+    await expect(page).toHaveURL(/\/galleries\/human-advantage$/);
+    await page.goto("/galleries/future-enterprise");
+    await page.getByRole("link", { name: /^Exhibit 4:/ }).click();
+    await page.getByRole("navigation", { name: "Continue" }).getByRole("link", { name: /passport/i }).click();
+    await expect(page).toHaveURL(/\/passport$/);
   });
 
   test("returning visitor is offered to continue", async ({ page }) => {

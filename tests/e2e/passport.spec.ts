@@ -24,10 +24,12 @@ test.describe("Explorer passport", () => {
     await expect(page.getByTestId("passport-stamps")).toHaveText("1 / 10");
     await expect(page.locator('[data-stamp="g01"]')).toHaveAttribute("data-earned", "true");
     await expect(page.locator('[data-stamp="g03"]')).toHaveAttribute("data-earned", "false");
-    await expect(page.locator('[data-log-exhibit="g03-e2"]')).toHaveAttribute("data-done", "true");
+    await expect(page.locator('[data-stamp="g03"]')).toContainText("1 of 4 exhibits");
+    await expect(page.getByRole("heading", { name: "Exhibit log" })).toHaveCount(0);
     await expect(page.getByTestId("header-progress")).toHaveText("5/40");
-    // Revisit a completed exhibit from the log: it is in replay mode.
-    await page.locator('[data-log-exhibit="g01-e2"]').click();
+    // Exhibit-level progress is still tracked: the gallery lists it, and a completed exhibit replays.
+    await page.locator('[data-stamp="g01"]').getByRole("link").click();
+    await page.getByRole("link", { name: /^Exhibit 2: .+\. Completed\.$/ }).click();
     await expect(page.getByText("Completed before — replaying")).toBeVisible();
     await expect(page.getByRole("button", { name: "Show the explanation now" })).toHaveCount(0);
   });

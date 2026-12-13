@@ -6,7 +6,7 @@ test.describe("Mobile", () => {
     await page.goto("/");
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Map" }).tap();
     await expect(page).toHaveURL(/\/map$/);
-    await page.locator('[data-directory-gallery="g04"]').tap();
+    await page.locator('[data-map-room="g04"]').tap();
     await expect(page.getByRole("heading", { level: 1, name: "The Agent Laboratory" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
@@ -33,7 +33,7 @@ test.describe("Mobile", () => {
   test("every gallery and exhibit fits the phone width", async ({ page }) => {
     test.setTimeout(180_000);
     await page.goto("/map");
-    const galleries = await page.locator("a[data-directory-gallery]").evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).pathname))]);
+    const galleries = await page.locator("a[data-map-room]").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href") ?? ""))]);
     expect(galleries).toHaveLength(10);
     for (const g of galleries.filter((p) => /^\/galleries\/[^/]+$/.test(p))) {
       await page.goto(g);
