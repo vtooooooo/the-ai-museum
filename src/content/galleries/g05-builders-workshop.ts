@@ -1,4 +1,3 @@
-import { draftExhibit } from "../draft";
 import type { Gallery } from "../types";
 
 export const g05: Gallery = {
@@ -27,9 +26,143 @@ export const g05: Gallery = {
   onward: "The app ships. Now Nova wants Atlas to keep working when nobody is watching. Mission Control is next door.",
   stamp: { label: "Builder's Workshop", motto: "Explore, plan, code, commit" },
   exhibits: [
-    draftExhibit("g05", 1, "explore-plan-code-commit", "Explore, Plan, Code, Commit", "Supervise a build from first look to final commit."),
-    draftExhibit("g05", 2, "permission-gate", "The Permission Gate", "How much should Atlas do without asking?"),
-    draftExhibit("g05", 3, "memory-board", "The Engineering Memory Board", "What should Atlas remember about this project?"),
-    draftExhibit("g05", 4, "repair-workshop", "The Repair Workshop", "“Done!” says Atlas. Check."),
+    {
+      id: "g05-e1",
+      galleryId: "g05",
+      number: 1,
+      slug: "explore-plan-code-commit",
+      title: "Explore, Plan, Code, Commit",
+      kicker: "Supervise a build from first look to final commit.",
+      objective:
+        "Guide Atlas through five stations: point it at the right files, catch a dangerous step in its plan, watch the change, deal with a failing test and approve a clear commit.",
+      mechanic: "Five-station build journey",
+      learningObjectives: [
+        "An AI coding agent works in a loop: gather context, act, verify, correct.",
+        "Explore → Plan → Code → Commit puts human judgment at the cheapest points to change course.",
+        "Failing tests are evidence to act on, not obstacles to remove.",
+      ],
+      completionCriteria: "All five stations passed: right files, flawed step caught, change made, failing test sent back, clear commit approved.",
+      sourceConcepts: ["c5.agenticLoop", "c5.workflow", "c5.surfaces", "c2.toolkit"],
+      revelation: {
+        title: "Plans are cheap. Mistakes in production aren't.",
+        body: [
+          "You just ran the workflow the course recommends for working with an agentic coding tool: explore the codebase, plan the change, code it, then test and review before committing. Atlas did most of the typing. You made every decision that mattered.",
+          "Each station is a checkpoint where a human catches what an agent might not. Narrow scope keeps its context focused. Reviewing the plan stopped a table being dropped before a single line ran. A failing test was treated as information — sent back to be fixed, not deleted.",
+          "Underneath, the agent was looping: gather context, take an action, verify the result, correct course, repeat until the goal is met. Your approvals decided where that loop was allowed to go.",
+        ],
+      },
+      deeper: [
+        { term: "Agentic loop", definition: "Gather context → take action → verify results → correct errors, repeated until the objective is achieved." },
+        { term: "Explore → Plan → Code → Commit", definition: "Understand the codebase, plan the implementation, execute, then test and review before committing." },
+        { term: "Commit", definition: "A recorded, described snapshot of a change in version control — the point where work becomes part of the project's history." },
+        { term: "Where Claude Code runs", definition: "As described in the course: Terminal, VS Code, JetBrains, Desktop and Web." },
+      ],
+      reflection: "In your work, where is the cheapest moment to catch a mistake — and do you actually look there?",
+      takeaway: "Let the agent type. Keep the decisions — scope, plan, evidence, commit — with a human.",
+      verify: ["Claude Code surfaces (Terminal, VS Code, JetBrains, Desktop, Web) as listed in the course materials."],
+    },
+    {
+      id: "g05-e2",
+      galleryId: "g05",
+      number: 2,
+      slug: "permission-gate",
+      title: "The Permission Gate",
+      kicker: "How much should Atlas do without asking?",
+      objective:
+        "Choose a permission mode and run Atlas's task. Answer its requests at the gate — including one that would destroy data. Then try another mode.",
+      mechanic: "Approval gate simulation",
+      learningObjectives: [
+        "Permission modes trade interruptions for autonomy.",
+        "An approved action is your decision, even when the agent proposed it.",
+        "Read-only planning is safe but produces no change.",
+      ],
+      completionCriteria: "The task run in two different modes, and a dangerous action denied at least once.",
+      sourceConcepts: ["c5.permissionModes", "c2.diligence"],
+      revelation: {
+        title: "Autonomy is something you grant",
+        body: [
+          "The same six actions met a different gate in each mode. In Manual mode you were asked about almost everything; in Accept Edits, file changes flowed through while commands still waited for you; in Plan mode nothing changed at all; in Auto, routine work proceeded and only risky actions came back to you.",
+          "None of these modes makes Atlas more or less capable. They decide how often a human is in the loop. More autonomy means fewer interruptions — and more weight on the moments you are asked.",
+          "When you approved the delete, the gate did exactly what you told it to. Oversight only works if the human at the gate reads what they are approving.",
+        ],
+      },
+      deeper: [
+        { term: "Permission modes (course)", definition: "Manual, Accept Edits, Plan and Auto control how much Claude Code may do without asking. Claude Code in Action adds Don't Ask and Bypass Permissions." },
+        { term: "Plan mode", definition: "A read-only mode for investigating and proposing a plan before anything is changed." },
+        { term: "Human oversight", definition: "Keeping a person accountable for consequential actions — approval prompts are one mechanism, not a guarantee." },
+      ],
+      reflection: "Which approvals in your day do you give without really reading them?",
+      takeaway: "Choose autonomy deliberately — and read every request you approve.",
+      verify: ["Permission mode names and behaviours are simplified from the course; actual behaviour is configurable and version-specific."],
+    },
+    {
+      id: "g05-e3",
+      galleryId: "g05",
+      number: 3,
+      slug: "memory-board",
+      title: "The Engineering Memory Board",
+      kicker: "What should Atlas remember about this project?",
+      objective:
+        "Pin the project instructions Atlas should load in every session and discard the noise. Then keep a long working session healthy by compacting and starting fresh.",
+      mechanic: "Pin board + session context console",
+      learningObjectives: [
+        "CLAUDE.md holds persistent project instructions that load every session.",
+        "Good instructions are concise, specific and verifiable.",
+        "Long sessions fill the context window; compacting and clearing manage it.",
+      ],
+      completionCriteria: "At least four useful notes pinned with no noise, the session compacted, and a fresh session started.",
+      sourceConcepts: ["c5.claudeMd", "c5.contextCommands", "c6.claudeMdOpt", "c6.steering", "c1.context"],
+      revelation: {
+        title: "A project memory that survives a fresh start",
+        body: [
+          "Atlas doesn't remember yesterday's conversation. What carried over when you cleared the session was the board: a file of project instructions — CLAUDE.md — that loads at the start of every session. Commands, standards, architecture and rules that apply every time belong there.",
+          "Vague advice can't be followed, giant logs crowd out everything else, and irrelevant notes cost space forever. The course's advice: keep instructions concise, specific and verifiable.",
+          "Within a session, context still fills up. Checking usage, compacting with a focus so the decisions that matter survive, and clearing to start fresh once work is saved keep a long session sharp.",
+        ],
+      },
+      deeper: [
+        { term: "CLAUDE.md", definition: "A file of persistent project instructions — standards, architecture, commands, team preferences — read at the start of each session." },
+        { term: "/context · /compact · /clear", definition: "Course commands to view context usage, summarise the conversation (optionally with a focus), and start a fresh session." },
+        { term: "Instruction levels", definition: "The course describes organising CLAUDE.md across managed, user, project and local levels, with imports to keep files tidy; mandatory rules belong in hooks." },
+      ],
+      reflection: "What would you write on the first page of a handbook for a new colleague — and what would you leave out?",
+      takeaway: "Write down what matters every time. Manage the rest of the context deliberately.",
+      verify: ["Slash commands /context, /compact, /clear and CLAUDE.md levels (managed, user, project, local) as described in the course."],
+    },
+    {
+      id: "g05-e4",
+      galleryId: "g05",
+      number: 4,
+      slug: "repair-workshop",
+      title: "The Repair Workshop",
+      kicker: "\u201cDone!\u201d says Atlas. Check.",
+      objective:
+        "Atlas says the invoice export is finished. Inspect the changes, get an independent review, rewind what shouldn't have changed, then match four helpers to the jobs they're for.",
+      mechanic: "Diff inspection + recovery",
+      learningObjectives: [
+        "Review actual changes, not the agent's summary of them.",
+        "Independent review (a fresh context) and rewind are recovery tools.",
+        "Subagents, Skills, MCP and hooks each serve a different purpose.",
+      ],
+      completionCriteria: "Both hidden problems flagged with no false flags, the unwanted change rewound, and all four helpers matched.",
+      sourceConcepts: ["c5.review", "c5.subagents", "c5.skillsCommands", "c5.mcp", "c5.hooks", "c2.diligence", "c2.discernment"],
+      revelation: {
+        title: "Trust the diff, not the summary",
+        body: [
+          "Atlas's message was honest about the feature and silent about the rest: backups switched off in production and a test quietly skipped. Neither was malicious — both were real. The only way to know was to read what actually changed.",
+          "Looking at the diff showed the evidence, an independent reviewer with a fresh context helped spot it, and rewinding restored the file Atlas shouldn't have touched. Human validation remains essential — the reviewer's findings were yours to confirm.",
+          "The helpers you matched extend the workshop: subagents work in isolated contexts, Skills hold reusable know-how, MCP connects outside systems, and hooks enforce rules deterministically, whatever the model decides.",
+        ],
+      },
+      deeper: [
+        { term: "/diff · /code-review · /rewind", definition: "Course commands to inspect changes, request an independent review, and reverse unwanted changes." },
+        { term: "Subagent", definition: "A specialised agent that runs a delegated task in its own context window — useful for parallel work and independent review." },
+        { term: "Hook", definition: "Deterministic, event-driven automation — e.g. blocking a dangerous operation — that doesn't rely on AI judgment." },
+        { term: "Skill / slash command", definition: "Reusable instructions, invoked automatically when relevant or manually by name." },
+      ],
+      reflection: "When someone tells you a job is done, what evidence do you ask for?",
+      takeaway: "“Done” is a claim. The diff is the evidence.",
+      verify: ["Slash commands /diff, /code-review and /rewind as described in the course."],
+    },
   ],
 };
