@@ -38,18 +38,42 @@ describe("parseProgress", () => {
   });
   it("drops unknown IDs and malformed records but keeps valid ones", () => {
     const raw = JSON.stringify({
-      version: 1,
+      version: 2,
       visitorName: "  Ada\u0007  Lovelace ",
       galleries: { g01: { visitedAt: 5 }, g99: { visitedAt: 5 }, g02: { visitedAt: "x" } },
       exhibits: { "g01-e1": { visitedAt: 5, completedAt: 9 }, "g01-e9": { visitedAt: 5 }, "g02-e1": { visitedAt: -1 }, "g03-e2": { visitedAt: 7, completedAt: "soon" } },
-      storySeen: { g01: true, g02: "yes" },
     });
     const { state, recovered } = parseProgress(raw);
     expect(recovered).toBe(true);
     expect(state.visitorName).toBe("Ada Lovelace");
     expect(Object.keys(state.galleries)).toEqual(["g01"]);
     expect(state.exhibits).toEqual({ "g01-e1": { visitedAt: 5, completedAt: 9 }, "g03-e2": { visitedAt: 7 } });
-    expect(state.storySeen).toEqual({ g01: true });
+  });
+
+  it("migrates v1 progress: whole galleries keep their badge, partial galleries keep visits only", () => {
+    const raw = JSON.stringify({
+      version: 1,
+      visitorName: "Sam",
+      galleries: { g01: { visitedAt: 1 }, g02: { visitedAt: 2 } },
+      exhibits: {
+        "g01-e1": { visitedAt: 1, completedAt: 2 },
+        "g01-e2": { visitedAt: 1, completedAt: 3 },
+        "g01-e3": { visitedAt: 1, completedAt: 4 },
+        "g01-e4": { visitedAt: 1, completedAt: 5 },
+        "g02-e1": { visitedAt: 2, completedAt: 6 },
+        "g02-e2": { visitedAt: 2 },
+      },
+      storySeen: { g01: true },
+    });
+    const { state, recovered } = parseProgress(raw);
+    expect(recovered).toBe(false);
+    expect(state.version).toBe(2);
+    expect(state.visitorName).toBe("Sam");
+    expect(state.exhibits["g01-e4"]).toEqual({ visitedAt: 1, completedAt: 5 });
+    expect(state.exhibits["g02-e1"]).toEqual({ visitedAt: 2 });
+    expect(state.exhibits["g02-e2"]).toEqual({ visitedAt: 2 });
+    expect(Object.keys(state.galleries)).toEqual(["g01", "g02"]);
+    expect(state).not.toHaveProperty("storySeen");
   });
 });
 

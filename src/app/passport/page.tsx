@@ -4,7 +4,7 @@ import { buildCatalog } from "@/content/catalog";
 
 export const metadata: Metadata = {
   title: "Explorer passport",
-  description: "Your stamps, exhibits and souvenir from The AI Museum. Stored only on your device.",
+  description: "Your badges, exhibits and souvenir from The AI Museum. Stored only on your device.",
 };
 
 export default function PassportPage() {

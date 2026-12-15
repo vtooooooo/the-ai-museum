@@ -1,10 +1,10 @@
 import type { Gallery } from "@/content/types";
 
-export type StampGallery = Pick<Gallery, "id" | "number" | "accent" | "motif" | "stamp">;
+export type StampGallery = Pick<Gallery, "id" | "number" | "accent" | "motif" | "badge">;
 import { cn } from "@/lib/cn";
 import { Motif } from "./Motif";
 
-/** A passport stamp: gallery motif inside a ring of text. Rendered faded when not earned. */
+/** A gallery badge: gallery motif inside a ring of text. Rendered faded when not earned. */
 export function StampSeal({
   gallery,
   earned,
@@ -26,7 +26,7 @@ export function StampSeal({
       height={size}
       viewBox="0 0 200 200"
       role="img"
-      aria-label={`${gallery.stamp.label} stamp — ${earned ? `collected ${dateText}` : "not yet collected"}`}
+      aria-label={`${gallery.badge.name} badge — ${earned ? `collected ${dateText}` : "not yet collected"}`}
       className={cn("shrink-0", className)}
       style={{ color: earned ? gallery.accent : "#5b544a" }}
     >
@@ -37,8 +37,8 @@ export function StampSeal({
         <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray={earned ? undefined : "4 6"} />
         <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.7" />
         <text fontFamily="var(--font-mono)" fontSize="12" letterSpacing="2" fill="currentColor">
-          <textPath href={`#${pathId}`} startOffset="2%">
-            {`THE AI MUSEUM · GALLERY ${String(gallery.number).padStart(2, "0")} · ${gallery.stamp.label.toUpperCase()} ·`}
+          <textPath href={`#${pathId}`} startOffset="25%" textAnchor="middle">
+            {`${String(gallery.number).padStart(2, "0")} · ${gallery.badge.name.toUpperCase()}`}
           </textPath>
         </text>
         <g opacity={earned ? 1 : 0.5}>

@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { ask, openExhibit } from "./helpers";
 
 const GALLERY_SLUGS = [
-  "hall-of-intelligence", "human-advantage", "engine-room", "agent-laboratory", "builders-workshop",
-  "mission-control", "connection-hub", "skills-library", "delivery-studio", "future-enterprise",
+  "wake-up", "work-out", "get-ready", "eat-breakfast", "start-work",
+  "fix-a-problem", "travel-back-home", "cook-dinner", "play-a-game", "get-ready-to-sleep",
 ];
 
 test.describe("Navigation", () => {
@@ -14,10 +15,11 @@ test.describe("Navigation", () => {
     await expect(page.getByText("From a question about machines to a transformation of human possibility.")).toBeVisible();
     await expect(page.getByText("The next chapter is yours to explore.")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Begin your journey" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Enter Gallery 01" })).toHaveAttribute("href", "/galleries/hall-of-intelligence");
+    await expect(page.getByText("One ordinary day. Ten moments. Forty small discoveries about AI.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start your day · 6:00 AM" })).toHaveAttribute("href", "/galleries/wake-up");
     await expect(page.getByRole("main").getByRole("link", { name: "Museum map" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Five wings, one journey" })).toHaveCount(0);
-    await expect(page.getByText("Nova Industries")).toHaveCount(0);
+    for (const old of ["Nova", "Atlas", "Maya"]) await expect(page.getByText(old)).toHaveCount(0);
     await expect(page.getByTestId("continue")).toHaveCount(0); // first-time visitor
   });
 
@@ -66,27 +68,28 @@ test.describe("Navigation", () => {
     await expect(footer).toContainText("© 2026 The AI Museum");
   });
 
-  test("Step inside opens the first gallery", async ({ page }) => {
+  test("Step inside opens the first moment of the day", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Step inside" }).click();
-    await expect(page).toHaveURL(/\/galleries\/hall-of-intelligence$/);
-    await expect(page.getByRole("heading", { level: 1, name: "The Hall of Intelligence" })).toBeVisible();
+    await expect(page).toHaveURL(/\/galleries\/wake-up$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Wake Up" })).toBeVisible();
+    await expect(page.getByText("6:00 AM", { exact: true })).toBeVisible();
   });
 
-  test("map links every gallery by name, without a separate directory", async ({ page }) => {
+  test("the map follows the day: ten timed rooms, a route, no directory", async ({ page }) => {
     await page.goto("/map");
-    const rooms = page.locator("[data-map-room]");
-    await expect(rooms).toHaveCount(10);
-    await expect(page.getByRole("link", { name: /^Gallery \d\d: .+ exhibits complete\.$/ })).toHaveCount(10);
+    await expect(page.locator("[data-map-room]")).toHaveCount(10);
+    await expect(page.locator("[data-day-path]")).toHaveCount(1);
+    await expect(page.getByRole("link", { name: /^\d{1,2}:\d\d (AM|PM): .+ exhibits done\.$/ })).toHaveCount(10);
     await expect(page.getByRole("heading", { name: "Directory" })).toHaveCount(0);
     await page.locator('[data-map-room="g07"]').focus();
-    await expect(page.getByRole("heading", { level: 2, name: "The Connection Hub" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Travel Back Home" })).toBeVisible();
     await page.locator('[data-map-room="g07"]').click();
-    await expect(page).toHaveURL(/connection-hub$/);
+    await expect(page).toHaveURL(/travel-back-home$/);
   });
 
   test("map reflects visited and completed galleries", async ({ page }) => {
-    await page.goto("/galleries/engine-room");
+    await page.goto("/galleries/get-ready");
     await page.waitForFunction(() => localStorage.getItem("ai-museum:progress") !== null);
     await page.goto("/");
     await page.evaluate(() => {
@@ -106,73 +109,72 @@ test.describe("Navigation", () => {
     for (const w of ["discovery", "technology", "engineering", "connection", "transformation"]) {
       await page.goto(`/wings/${w}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByRole("link", { name: /Enter gallery/ })).toHaveCount(2);
+      await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(2);
     }
     for (const slug of GALLERY_SLUGS) {
       const res = await page.goto(`/galleries/${slug}`);
       expect(res?.status()).toBe(200);
       await expect(page.getByRole("link", { name: /^Exhibit [1-4]:/ })).toHaveCount(4);
+      await expect(page.getByRole("main").getByRole("link", { name: "Start", exact: true })).toBeVisible();
     }
   });
 
+  test("an exhibit: one title, one activity, then the takeaway and one Next button", async ({ page }) => {
+    await openExhibit(page, "/galleries/wake-up/good-morning");
+    await expect(page.locator("#exhibit-title")).toHaveText("Good morning");
+    await expect(page.locator("[data-learn]")).toHaveCount(0);
+    await expect(page.locator("[data-next]")).toHaveCount(0);
+    await ask(page, "Plan my morning");
+    await expect(page.locator("[data-block]").first()).toBeVisible();
+    await expect(page.locator("[data-learn]")).toContainText("generative AI");
+    await page.locator("[data-next]").click();
+    await expect(page.locator("#exhibit-title")).toHaveText("Make it your day");
+    await expect(page.getByText("2 of 4")).toBeVisible();
+  });
+
   test("direct exhibit links, gallery link, and browser back/forward", async ({ page }) => {
-    await page.goto("/galleries/hall-of-intelligence/memory-chamber");
-    await expect(page.locator("#exhibit-title")).toHaveText("The Memory Chamber");
-    await page.getByRole("navigation", { name: "Exhibits in this gallery" }).getByRole("link", { name: /The Hall of Intelligence/ }).click();
-    await expect(page).toHaveURL(/hall-of-intelligence$/);
+    await page.goto("/galleries/wake-up/something-isnt-right");
+    await expect(page.locator("#exhibit-title")).toHaveText("Something isn't right");
+    await page.getByRole("navigation", { name: "Exhibits in this gallery" }).getByRole("link", { name: /Wake Up/ }).click();
+    await expect(page).toHaveURL(/wake-up$/);
     await page.getByRole("link", { name: /^Exhibit 4:/ }).click();
-    await expect(page).toHaveURL(/two-kinds-of-intelligence$/);
+    await expect(page).toHaveURL(/take-control$/);
     await page.goBack();
-    await expect(page).toHaveURL(/hall-of-intelligence$/);
+    await expect(page).toHaveURL(/wake-up$/);
     await page.goBack();
-    await expect(page).toHaveURL(/memory-chamber$/);
-    await page.goForward();
-    await expect(page).toHaveURL(/hall-of-intelligence$/);
+    await expect(page).toHaveURL(/something-isnt-right$/);
+  });
+
+  test("links from the first edition redirect to the same place in the new day", async ({ page }) => {
+    await page.goto("/galleries/hall-of-intelligence/prediction-machine");
+    await expect(page).toHaveURL(/\/galleries\/wake-up\/good-morning$/);
+    await page.goto("/galleries/wake-up/sounds-sure-but-wrong"); // the quiz edition
+    await expect(page).toHaveURL(/\/galleries\/wake-up\/make-it-your-day$/);
+    await page.goto("/galleries/future-enterprise");
+    await expect(page).toHaveURL(/\/galleries\/get-ready-to-sleep$/);
   });
 
   test("unknown rooms return the museum 404", async ({ page }) => {
-    for (const p of ["/galleries/nope", "/galleries/hall-of-intelligence/nope", "/wings/nope"]) {
+    for (const p of ["/galleries/nope", "/galleries/wake-up/nope", "/wings/nope", "/galleries/nope/badge"]) {
       const res = await page.goto(p);
       expect(res?.status()).toBe(404);
       await expect(page.getByText("This room is not part of the collection.")).toBeVisible();
     }
   });
 
-  test("gallery arrival: a short scene, then the exhibits — nothing blocks them", async ({ page }) => {
-    await page.goto("/galleries/engine-room");
-    const scene = page.getByRole("figure", { name: "The scene" });
-    await expect(scene).toBeVisible();
-    await expect(scene.getByRole("listitem").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Exhibit 1:/ })).toBeVisible();
-    await page.getByRole("link", { name: "Enter the first exhibit" }).click();
-    await expect(page).toHaveURL(/engine-room\/[a-z-]+$/);
-    await expect(page.locator('[data-exhibit-step][aria-current="page"]')).toHaveCount(1);
-  });
-
-  test("exhibits: free selection, previous and next, onwards to the next gallery", async ({ page }) => {
-    await page.goto("/galleries/hall-of-intelligence/prediction-machine");
-    const strip = page.getByRole("navigation", { name: "Exhibits in this gallery" });
-    await expect(strip.locator("[data-exhibit-step]")).toHaveCount(4);
-    await strip.getByRole("link", { name: /^Exhibit 3:/ }).click();
-    await expect(page.locator("#exhibit-title")).toHaveText("The Memory Chamber");
-    const cont = page.getByRole("navigation", { name: "Continue" });
-    await cont.getByRole("link", { name: /Confidence Trap/ }).click();
-    await expect(page.locator("#exhibit-title")).toHaveText("The Confidence Trap");
-    await page.goto("/galleries/hall-of-intelligence/two-kinds-of-intelligence");
-    await page.getByRole("navigation", { name: "Continue" }).getByRole("link", { name: /Human Advantage/ }).click();
-    await expect(page).toHaveURL(/\/galleries\/human-advantage$/);
-    await page.goto("/galleries/future-enterprise");
-    await page.getByRole("link", { name: /^Exhibit 4:/ }).click();
-    await page.getByRole("navigation", { name: "Continue" }).getByRole("link", { name: /passport/i }).click();
-    await expect(page).toHaveURL(/\/passport$/);
+  test("a badge page before the gallery is finished lists what's left", async ({ page }) => {
+    await page.goto("/galleries/cook-dinner/badge");
+    await expect(page.locator('[data-badge="g08"]')).toHaveAttribute("data-earned", "false");
+    await expect(page.getByText("0 of 4 done. Finish all four to collect this badge.")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /^1\./ })).toBeVisible();
   });
 
   test("returning visitor is offered to continue", async ({ page }) => {
-    await page.goto("/galleries/hall-of-intelligence/confidence-trap");
+    await page.goto("/galleries/wake-up/make-it-your-day");
     await page.waitForFunction(() => localStorage.getItem("ai-museum:progress") !== null);
     await page.goto("/");
     await expect(page.getByTestId("continue")).toContainText("Continue");
     await page.getByTestId("continue").getByRole("link").click();
-    await expect(page).toHaveURL(/hall-of-intelligence\/prediction-machine$/);
+    await expect(page).toHaveURL(/wake-up\/good-morning$/);
   });
 });

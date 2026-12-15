@@ -1,5 +1,5 @@
 /**
- * Typed content model for The AI Museum.
+ * Typed content model for The AI Museum — "A Day in Your Life".
  * Content is data: pages, the map, the passport and tests are generated from it.
  */
 
@@ -11,78 +11,41 @@ export type GalleryId = (typeof GALLERY_IDS)[number];
 export type ExhibitNumber = 1 | 2 | 3 | 4;
 export type ExhibitId = `${GalleryId}-e${ExhibitNumber}`;
 
-export type CharacterId = "maya" | "alex" | "sarah" | "atlas" | "visitor" | "narrator";
-
 /** Concept IDs from docs/CONTENT_COVERAGE.md, e.g. "c1.tokens". */
 export type ConceptId = `c${number}.${string}`;
 
-export type MotifId =
-  | "constellation"
-  | "overlap"
-  | "gears"
-  | "orbit"
-  | "drafting"
-  | "radar"
-  | "switchboard"
-  | "shelves"
-  | "steps"
-  | "horizon";
+export type MotifId = "sunrise" | "pulse" | "shirt" | "cup" | "laptop" | "wrench" | "road" | "pot" | "dice" | "moon";
 
 export interface Wing {
   id: WingId;
   numeral: "I" | "II" | "III" | "IV" | "V";
   name: string;
+  /** One short line. */
   theme: string;
-  description: string;
   /** CSS colour for wing-level accents. */
   accent: string;
   galleries: readonly [GalleryId, GalleryId];
 }
 
-export interface Character {
-  id: Exclude<CharacterId, "visitor" | "narrator">;
-  name: string;
-  role: string;
-  description: string;
-  /** How they are introduced the first time they speak in a scene (galleries can be visited in any order). */
-  intro: string;
-  accent: string;
-}
-
-export interface StoryLine {
-  speaker: CharacterId;
-  text: string;
-}
-
-export interface Term {
-  term: string;
-  definition: string;
-}
-
-export interface ExhibitMeta {
+export interface Exhibit {
   id: ExhibitId;
   galleryId: GalleryId;
   number: ExhibitNumber;
   slug: string;
+  /** Short, self-explanatory title. */
   title: string;
-  /** One evocative line shown on the exhibit path. */
-  kicker: string;
-  /** The visitor's task, in plain language. */
-  objective: string;
-  /** Interaction mechanism, e.g. "Evidence inspection". */
-  mechanic: string;
-  learningObjectives: string[];
-  /** Human-readable completion criteria; enforced in the exhibit's sim module. */
-  completionCriteria: string;
-  sourceConcepts: ConceptId[];
-  /** Shown after the visitor has experienced the concept. */
-  revelation: { title: string; body: string[] };
-  /** Optional technical layer for curious visitors. */
-  deeper: Term[];
-  reflection: string;
-  takeaway: string;
-  /** Product-specific details that must be verified before publication. */
-  verify?: string[];
+  /** One short instruction, only when the title isn't enough. */
+  prompt?: string;
+  /** True when the exhibit shows simulated AI responses: it carries the simulation label. */
+  ai?: boolean;
+  /** One or two short sentences. Wrap the AI term in *asterisks*. */
+  learn: string;
+  /** Optional deeper explanation, only where it adds real depth. */
+  deeper?: string[];
+  /** The deeper text mentions product details taught in the course: show the "as taught" label. */
+  courseDetail?: boolean;
+  /** Coverage-matrix concepts this exhibit teaches (including its deeper text). */
+  concepts: ConceptId[];
 }
 
 export interface Gallery {
@@ -90,22 +53,19 @@ export interface Gallery {
   number: number;
   slug: string;
   wingId: WingId;
+  /** Time of day, e.g. "6:00 AM". */
+  time: string;
   title: string;
-  /** Short atmospheric subtitle. */
-  atmosphere: string;
+  /** One sentence, second person: "You wake up…" */
+  scene: string;
+  /** The gallery's shared everyday goal. */
+  goal: string;
   /** Course this gallery draws on. */
   source: string;
   accent: string;
   motif: MotifId;
-  /** Arrival line under the title. */
-  arrival: string;
-  story: { setting: string; lines: StoryLine[] };
-  /** Atlas capability level 1–10 and what it can now do. */
-  atlas: { level: number; capability: string };
-  learningOutcome: string;
-  reflection: string;
-  /** How the story continues into the next gallery. */
-  onward: string;
-  stamp: { label: string; motto: string };
-  exhibits: readonly [ExhibitMeta, ExhibitMeta, ExhibitMeta, ExhibitMeta];
+  badge: { name: string };
+  /** What the visitor discovered, shown with the badge. One or two short sentences. */
+  summary: string;
+  exhibits: readonly [Exhibit, Exhibit, Exhibit, Exhibit];
 }

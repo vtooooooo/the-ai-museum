@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectExhibitComplete, openExhibit } from "./helpers";
+import { openExhibit } from "./helpers";
 
 test.describe("Mobile", () => {
   test("header navigation and map work on a phone", async ({ page }) => {
@@ -7,23 +7,29 @@ test.describe("Mobile", () => {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Map" }).tap();
     await expect(page).toHaveURL(/\/map$/);
     await page.locator('[data-map-room="g04"]').tap();
-    await expect(page.getByRole("heading", { level: 1, name: "The Agent Laboratory" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Eat Breakfast" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
   test("an exhibit can be completed with touch", async ({ page }) => {
-    await openExhibit(page, "hall-of-intelligence", "prediction-machine");
-    for (const t of [/^ready/, /^for/, /^testing\./]) await page.getByRole("button", { name: t }).tap();
-    await page.getByRole("button", { name: "Build another sentence" }).tap();
-    for (const t of [/^delayed/, /^by/, /^two weeks\./]) await page.getByRole("button", { name: t }).tap();
-    await page.getByRole("button", { name: /After pretraining only/ }).tap();
-    await page.getByRole("button", { name: /After fine-tuning/ }).tap();
-    await expectExhibitComplete(page);
+    await openExhibit(page, "/galleries/get-ready/whats-in-your-wardrobe");
+    for (const [type, colour] of [["T-shirts", "Black t-shirt"], ["Shorts", "Grey shorts"], ["Shoes", "White shoes"]]) {
+      await page.getByRole("button", { name: type, exact: true }).tap();
+      await page.getByRole("button", { name: colour, exact: true }).tap();
+    }
+    await page.getByRole("button", { name: "Catalogue my wardrobe" }).tap();
+    await expect(page.locator("[data-learn]")).toBeVisible();
+    await page.locator("[data-next]").tap();
+    await expect(page.getByText("2 of 4")).toBeVisible();
+    await page.getByRole("button", { name: "Choose my outfit" }).tap();
+    // Only clothes you own, in your colours.
+    await expect(page.locator('[data-mannequin] [data-piece="top"]')).toHaveAttribute("data-color", "black");
+    await expect(page.locator('[data-mannequin] [data-piece="bottom"]')).toHaveAttribute("data-type", "shorts");
   });
 
   test("no page scrolls horizontally", async ({ page }) => {
-    for (const p of ["/", "/map", "/passport", "/about", "/galleries/hall-of-intelligence", "/galleries/hall-of-intelligence/memory-chamber", "/galleries/hall-of-intelligence/confidence-trap"]) {
+    for (const p of ["/", "/map", "/passport", "/about", "/galleries/wake-up", "/galleries/play-a-game/play-normally", "/galleries/wake-up/badge", "/galleries/fix-a-problem"]) {
       await page.goto(p);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, p).toBeLessThanOrEqual(1);

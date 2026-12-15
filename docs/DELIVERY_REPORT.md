@@ -92,3 +92,67 @@ completion rules, reset and passport integration; no routes or storage keys chan
 Verified after the refinement: typecheck and lint clean; 206/206 unit tests; 92/92 Playwright
 tests (desktop 1440×900 and mobile Pixel 7); production build; Lighthouse (mobile emulation) on
 home / an exhibit / About — accessibility, best practices and SEO 100, performance 93–97.
+
+## Experience redesign — A Day in Your Life (December 2026)
+
+Replaces the Nova Industries storyline with one ordinary day told in the second person: ten
+moments from Wake Up (6:00 AM) to Get Ready to Sleep (10:30 PM), five wings, forty exhibits, ten
+badges. Every exhibit is data (`src/content/galleries`) rendered by one activity component in
+eight interaction kinds, and follows Understand → Experience → Learn → Next. Any answer completes
+an exhibit; the badge comes only after all four. The old per-exhibit components and simulations
+were removed. Sections earlier in this report describe the first edition.
+
+**Visitor progress.** Storage schema v1 → v2. A gallery whose four exhibits were all complete
+keeps its completion (the stamp becomes the badge). Partial completions are dropped because the
+new exhibits teach different things; visits and the visitor's name are kept. First-edition URLs
+redirect (308) to the exhibit or gallery in the same position.
+
+Verified: typecheck and lint clean; 58/58 unit tests (activity rules, v1 migration, content
+integrity and copy limits, coverage matrix — every course concept is taught by at least one
+exhibit, contrast); production build (75 static pages); 53/53 Playwright tests on desktop and
+mobile, including the whole day through Next buttons (40 exhibits, ten badges, finale, passport
+10/10, reload) with no console errors. All 40 exhibits were screenshotted before and after
+interaction, plus home, map, gallery, badge, passport, About and wing pages on desktop and phone.
+
+Not verified: real usability testing with children or adults (the "can a 10-year-old do this"
+checks are design judgements); Safari, Firefox and real screen readers; Lighthouse was not
+re-run after this redesign.
+
+## Connected experiential redesign (December 2026)
+
+The quiz-style exhibits were replaced by 40 activities that each do something real inside one
+connected day. Nothing above about earlier editions is current where it conflicts with this section.
+
+- **Exhibits:** all 40 approved exhibits are implemented as components in `src/components/exhibits`.
+  There are no answer keys or scores; an exhibit completes when its activity has really been done.
+- **Working parts:** a conversation bar that reads free text with keyword rules and asks when it can't
+  understand. Plus: an editable morning schedule, a workout planner, a wardrobe and SVG mannequin, a
+  kitchen inventory that changes, a cooking timer, a task app with a real refresh bug, permission
+  switches and a regression check, a route map, a seeded maze that measures time and moves, and
+  tomorrow's routine built from your boundaries.
+- **Connections:** each gallery saves its result under `ai-museum:day`. Later galleries read it, with
+  defaults when visited out of order. The finale shows a recap of the visitor's actual day.
+- **Progress:** the progress schema is unchanged (v2). Badges already earned stay earned.
+  Completions from the quiz edition stay recorded against the same exhibit IDs. Old quiz links
+  redirect to the exhibit in the same position.
+
+**Verified here:**
+- **Code checks:** typecheck and lint are clean.
+- **Unit tests:** 75 / 75 passed, covering every simulation, content rules and legacy redirects.
+- **Build:** the production build succeeds (75 pages).
+- **Browser tests:** 98 / 98 passed (Playwright, desktop and Pixel 7). They cover:
+  - every exhibit on a fresh visit;
+  - the whole day through Next buttons, with the carried-forward data checked;
+  - a badge only after all four exhibits;
+  - unsupported text getting a clarifying question;
+  - the task app's bug, fix and check;
+  - boundaries changing tomorrow's routine;
+  - keyboard play;
+  - no horizontal scrolling on any page.
+- **Visual check:** screenshots of every exhibit before and after its activity, and of the finale.
+  Busy exhibits were also checked on a phone.
+
+**Not verified:**
+- No testing with real visitors.
+- No Safari, Firefox or real screen readers.
+- Lighthouse was not re-run.

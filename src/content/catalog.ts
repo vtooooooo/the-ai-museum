@@ -18,8 +18,10 @@ export interface CatalogGallery {
   wingId: WingId;
   accent: string;
   motif: MotifId;
+  time: string;
   href: string;
-  stamp: { label: string; motto: string };
+  badgeHref: string;
+  badge: { name: string };
   exhibits: CatalogExhibit[];
 }
 export interface CatalogWing {
@@ -54,8 +56,10 @@ export function buildCatalog(): Catalog {
       wingId: g.wingId,
       accent: g.accent,
       motif: g.motif,
+      time: g.time,
       href: `/galleries/${g.slug}`,
-      stamp: g.stamp,
+      badgeHref: `/galleries/${g.slug}/badge`,
+      badge: g.badge,
       exhibits: g.exhibits.map((e) => ({
         id: e.id,
         number: e.number,

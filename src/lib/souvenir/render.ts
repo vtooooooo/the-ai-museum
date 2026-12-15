@@ -133,7 +133,7 @@ export async function renderSouvenir(canvas: HTMLCanvasElement, data: SouvenirDa
   const earned = data.stamps.filter((s) => s.earned).length;
   ctx.fillStyle = "#CFC6B6";
   ctx.font = `400 20px ${SANS}`;
-  ctx.fillText(`${data.exhibitsDone} of ${data.exhibitsTotal} exhibits explored · ${earned} of ${data.stamps.length} gallery stamps`, 78, 410);
+  ctx.fillText(`${data.exhibitsDone} of ${data.exhibitsTotal} exhibits explored · ${earned} of ${data.stamps.length} badges`, 78, 410);
   ctx.fillStyle = "#A69D8E";
   ctx.font = `400 15px ${MONO}`;
   ctx.fillText(data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }).toUpperCase(), 78, 444);

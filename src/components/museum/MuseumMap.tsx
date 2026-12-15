@@ -14,7 +14,7 @@ const STATUS_TEXT: Record<GalleryStatus, string> = {
   available: "Not yet visited",
   visited: "Visited",
   "in-progress": "In progress",
-  completed: "Completed — stamp collected",
+  completed: "Badge collected",
 };
 
 const ROOM_R = 50;
@@ -24,6 +24,18 @@ function polar(r: number, deg: number): [number, number] {
   const a = (deg * Math.PI) / 180;
   return [Math.round(r * Math.cos(a) * 10) / 10, Math.round(r * Math.sin(a) * 10) / 10];
 }
+
+/** Room centres in day order (wing by wing, clockwise). */
+const ROOMS = WING_ANGLES.flatMap((angle) => [polar(255, angle - 16), polar(255, angle + 16)]);
+const DAY_PATH = ROOMS.map(([x, y], i) => {
+  if (i === 0) return `M${x} ${y}`;
+  const [px, py] = ROOMS[i - 1]!;
+  // a gentle outward curve between consecutive rooms
+  const mid = Math.atan2((py + y) / 2, (px + x) / 2);
+  const cx = Math.round(Math.cos(mid) * 330);
+  const cy = Math.round(Math.sin(mid) * 330);
+  return `Q${cx} ${cy} ${x} ${y}`;
+}).join(" ");
 
 /**
  * The floor plan: a central atrium with five wings radiating outward, two galleries each.
@@ -49,6 +61,17 @@ export function MuseumMap({ catalog }: { catalog: Catalog }) {
             </radialGradient>
           </defs>
           <circle r="420" fill="none" stroke="#3B362F" strokeDasharray="1 7" />
+          {/* The day's route: 6:00 AM → 10:30 PM, room to room */}
+          <path
+            d={DAY_PATH}
+            fill="none"
+            stroke="#CBAA6F"
+            strokeOpacity="0.35"
+            strokeWidth="2"
+            strokeDasharray="2 9"
+            strokeLinecap="round"
+            data-day-path
+          />
           <circle r="120" fill="url(#atrium-glow)" />
           {catalog.wings.map((wing, wi) => {
             const angle = WING_ANGLES[wi] ?? 0;
@@ -70,7 +93,7 @@ export function MuseumMap({ catalog }: { catalog: Catalog }) {
                       <line x1={jx} y1={jy} x2={x} y2={y} stroke={g.accent} strokeOpacity="0.4" strokeWidth="6" strokeLinecap="round" />
                       <Link
                         href={g.href}
-                        aria-label={`Gallery ${String(g.number).padStart(2, "0")}: ${g.title}, Wing ${wing.numeral} ${wing.name}. ${STATUS_TEXT[st]}. ${done} of 4 exhibits complete.`}
+                        aria-label={`${g.time}: ${g.title}. ${STATUS_TEXT[st]}. ${done} of 4 exhibits done.`}
                         onMouseEnter={() => setFocus(gid)}
                         onFocus={() => setFocus(gid)}
                         className="group outline-none"
@@ -105,13 +128,24 @@ export function MuseumMap({ catalog }: { catalog: Catalog }) {
                         </g>
                         <text
                           x={x}
-                          y={y + 9}
+                          y={y + 4}
                           textAnchor="middle"
                           fontFamily="var(--font-display)"
-                          fontSize="28"
+                          fontSize="24"
                           fill={st === "completed" ? "#0E0D0C" : "#F4EEE3"}
                         >
-                          {String(g.number).padStart(2, "0")}
+                          {g.time.split(" ")[0]}
+                        </text>
+                        <text
+                          x={x}
+                          y={y + 27}
+                          textAnchor="middle"
+                          fontFamily="var(--font-mono)"
+                          fontSize="11"
+                          letterSpacing="1.5"
+                          fill={st === "completed" ? "#0E0D0C" : "#A69D8E"}
+                        >
+                          {g.time.split(" ")[1]}
                         </text>
                       </Link>
                     </g>
@@ -127,15 +161,13 @@ export function MuseumMap({ catalog }: { catalog: Catalog }) {
             );
           })}
           <circle r="64" fill="#0E0D0C" stroke="#CBAA6F" strokeWidth="1.5" />
-          <text y="-6" textAnchor="middle" fontFamily="var(--font-display)" fontSize="20" fill="#F4EEE3">Atrium</text>
-          <text y="16" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" letterSpacing="2" fill="#A69D8E">YOU ARE HERE</text>
+          <text y="-4" textAnchor="middle" fontFamily="var(--font-display)" fontSize="20" fill="#F4EEE3">Your day</text>
+          <text y="18" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" letterSpacing="2" fill="#A69D8E">STARTS AT 6:00</text>
         </svg>
       </div>
 
-      <aside aria-live="polite" className="rounded-[14px] border hairline bg-ink-900/70 p-6" style={{ ["--accent" as string]: focused.accent }}>
-        <p className="eyebrow">
-          {catalog.wings.find((w) => w.id === focused.wingId)?.numeral} · {catalog.wings.find((w) => w.id === focused.wingId)?.name} · Gallery {String(focused.number).padStart(2, "0")}
-        </p>
+      <aside aria-live="polite" className="border-l-2 border-accent/60 pl-6" style={{ ["--accent" as string]: focused.accent }}>
+        <p className="font-mono text-sm tracking-[0.2em] text-accent">{focused.time}</p>
         <h2 className="mt-2 font-display text-3xl text-ivory">{focused.title}</h2>
         <p className="mt-2 text-sm text-accent">{STATUS_TEXT[status(focus)]}</p>
         <ul className="mt-4 space-y-2 text-sm">
