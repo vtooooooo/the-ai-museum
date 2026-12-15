@@ -1,10 +1,9 @@
 import { cn } from "@/lib/cn";
 
-export type SimKind = "simulation" | "fictional" | "illustrative" | "course";
+export type SimKind = "simulation" | "illustrative" | "course";
 
 const TEXT: Record<SimKind, { short: string; long: string }> = {
-  simulation: { short: "Educational simulation", long: "Prewritten responses — not a live AI." },
-  fictional: { short: "Fictional", long: "Nova Industries and its data are invented." },
+  simulation: { short: "Illustration", long: "Written for this museum — not a live AI." },
   illustrative: { short: "Illustrative numbers", long: "Simplified figures that follow stated rules — not measurements." },
   course: { short: "As taught in the course", long: "Product details change; verify against current documentation." },
 };

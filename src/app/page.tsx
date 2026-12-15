@@ -48,7 +48,7 @@ export default function Entrance() {
         <h2 id="begin-title" className="eyebrow mt-10">Begin your journey</h2>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <ButtonLink href={first.href} variant="primary" size="lg" iconRight="arrow-right">
-            Enter Gallery 01
+            Start your day · {first.time}
           </ButtonLink>
           <ButtonLink href="/map" variant="ghost" size="lg" icon="map">
             Choose your own path

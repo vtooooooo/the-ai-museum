@@ -92,3 +92,28 @@ completion rules, reset and passport integration; no routes or storage keys chan
 Verified after the refinement: typecheck and lint clean; 206/206 unit tests; 92/92 Playwright
 tests (desktop 1440×900 and mobile Pixel 7); production build; Lighthouse (mobile emulation) on
 home / an exhibit / About — accessibility, best practices and SEO 100, performance 93–97.
+
+## Experience redesign — A Day in Your Life (December 2026)
+
+Replaces the Nova Industries storyline with one ordinary day told in the second person: ten
+moments from Wake Up (6:00 AM) to Get Ready to Sleep (10:30 PM), five wings, forty exhibits, ten
+badges. Every exhibit is data (`src/content/galleries`) rendered by one activity component in
+eight interaction kinds, and follows Understand → Experience → Learn → Next. Any answer completes
+an exhibit; the badge comes only after all four. The old per-exhibit components and simulations
+were removed. Sections earlier in this report describe the first edition.
+
+**Visitor progress.** Storage schema v1 → v2. A gallery whose four exhibits were all complete
+keeps its completion (the stamp becomes the badge). Partial completions are dropped because the
+new exhibits teach different things; visits and the visitor's name are kept. First-edition URLs
+redirect (308) to the exhibit or gallery in the same position.
+
+Verified: typecheck and lint clean; 58/58 unit tests (activity rules, v1 migration, content
+integrity and copy limits, coverage matrix — every course concept is taught by at least one
+exhibit, contrast); production build (75 static pages); 53/53 Playwright tests on desktop and
+mobile, including the whole day through Next buttons (40 exhibits, ten badges, finale, passport
+10/10, reload) with no console errors. All 40 exhibits were screenshotted before and after
+interaction, plus home, map, gallery, badge, passport, About and wing pages on desktop and phone.
+
+Not verified: real usability testing with children or adults (the "can a 10-year-old do this"
+checks are design judgements); Safari, Firefox and real screen readers; Lighthouse was not
+re-run after this redesign.

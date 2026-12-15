@@ -18,14 +18,14 @@ describe("content coverage matrix", () => {
   });
 
   it("every concept in the matrix is taught by at least one exhibit", () => {
-    const referenced = new Set(ALL_EXHIBITS.flatMap((e) => e.sourceConcepts));
+    const referenced = new Set(ALL_EXHIBITS.flatMap((e) => e.concepts));
     const missing = conceptIds.filter((id) => !referenced.has(id as `c${number}.${string}`));
     expect(missing, `Concepts not referenced by any exhibit: ${missing.join(", ")}`).toEqual([]);
   });
 
   it("exhibits reference only concepts that exist in the matrix", () => {
     const known = new Set(conceptIds);
-    const unknown = ALL_EXHIBITS.flatMap((e) => e.sourceConcepts.filter((c) => !known.has(c)).map((c) => `${e.id}:${c}`));
+    const unknown = ALL_EXHIBITS.flatMap((e) => e.concepts.filter((c) => !known.has(c)).map((c) => `${e.id}:${c}`));
     expect(unknown).toEqual([]);
   });
 });

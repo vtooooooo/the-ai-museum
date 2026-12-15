@@ -39,7 +39,7 @@ export function Passport({ catalog }: { catalog: Catalog }) {
             {progress.visitorName && hydrated ? `${progress.visitorName}’s passport` : "Your Explorer Passport"}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-ivory-dim">
-            Every gallery has a stamp. Complete its four exhibits to collect it — in any order, at your own pace.
+            One badge for each moment of your day. Finish a gallery’s four exhibits to collect it.
           </p>
           <NameField key={hydrated ? "client" : "ssr"} initial={hydrated ? progress.visitorName : ""} ready={hydrated} />
         </div>
@@ -47,7 +47,7 @@ export function Passport({ catalog }: { catalog: Catalog }) {
           <ProgressRing percent={hydrated ? percent : 0} />
           <dl className="space-y-1 text-sm">
             <div><dt className="inline text-ivory-mute">Exhibits </dt><dd className="inline font-mono text-ivory" data-testid="passport-exhibits">{hydrated ? exhibitsDone : 0} / {exhibitsTotal}</dd></div>
-            <div><dt className="inline text-ivory-mute">Stamps </dt><dd className="inline font-mono text-ivory" data-testid="passport-stamps">{hydrated ? stamps : 0} / 10</dd></div>
+            <div><dt className="inline text-ivory-mute">Badges </dt><dd className="inline font-mono text-ivory" data-testid="passport-stamps">{hydrated ? stamps : 0} / 10</dd></div>
             <div><dt className="inline text-ivory-mute">Galleries visited </dt><dd className="inline font-mono text-ivory">{hydrated ? Object.keys(progress.galleries).length : 0} / 10</dd></div>
           </dl>
         </div>
@@ -66,11 +66,10 @@ export function Passport({ catalog }: { catalog: Catalog }) {
 
       {/* Stamp pages: a two-page spread */}
       <section aria-labelledby="stamps-title">
-        <h2 id="stamps-title" className="font-display text-3xl text-ivory">Stamps</h2>
+        <h2 id="stamps-title" className="font-display text-3xl text-ivory">Badges</h2>
         <div className="mt-6 grid overflow-hidden rounded-[18px] border hairline md:grid-cols-2">
           {[0, 1].map((page) => (
             <div key={page} className={cn("relative bg-[#141210] p-6 sm:p-8", page === 0 ? "md:border-r md:border-r-brass/30" : "border-t border-t-line md:border-t-0")}>
-              <p className="eyebrow mb-6">Page {page + 1} · Wings {page === 0 ? "I–III" : "III–V"}</p>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3">
                 {catalog.galleries.slice(page * 5, page * 5 + 5).map((g) => {
                   const date = hydrated ? stampDate(progress, g.id) : null;
@@ -81,7 +80,7 @@ export function Passport({ catalog }: { catalog: Catalog }) {
                         <StampSeal gallery={g} earned={date !== null} date={date} size={132} />
                       </Link>
                       <p className="mt-2 text-sm text-ivory">{g.title}</p>
-                      <p className="text-xs text-ivory-mute">{date !== null ? `“${g.stamp.motto}”` : `${done} of 4 exhibits`}</p>
+                      <p className="text-xs text-ivory-mute">{g.time} · {date !== null ? g.badge.name : `${done} of 4`}</p>
                     </li>
                   );
                 })}
@@ -171,7 +170,7 @@ function Souvenir({ catalog, complete }: { catalog: Catalog; complete: boolean }
       stamps: catalog.galleries.map((g) => {
         const el = motifRef.current?.querySelector(`[data-souvenir-motif="${g.id}"] svg`);
         const svg = el ? el.outerHTML.replace("<svg", `<svg xmlns="http://www.w3.org/2000/svg" style="color:${g.accent}"`) : null;
-        return { number: g.number, label: g.stamp.label, accent: g.accent, earned: stampDate(progress, g.id) !== null, motifSvg: svg };
+        return { number: g.number, label: g.badge.name, accent: g.accent, earned: stampDate(progress, g.id) !== null, motifSvg: svg };
       }),
     };
   }
@@ -211,8 +210,8 @@ function Souvenir({ catalog, complete }: { catalog: Catalog; complete: boolean }
           </h2>
           <p className="mt-3 text-ivory-dim">
             {complete
-              ? "All ten stamps collected. Download your souvenir of completing The AI Museum, sized for sharing."
-              : "A snapshot of your journey so far. Collect all ten stamps to turn it into a completion souvenir."}
+              ? "All ten badges collected. Download your souvenir of a whole day at The AI Museum."
+              : "A snapshot of your day so far. Collect all ten badges to turn it into a completion souvenir."}
           </p>
           <p className="mt-3 text-xs text-ivory-mute">
             A keepsake of a free, independent exhibition — not a qualification, certificate or official Anthropic credential.
@@ -257,7 +256,7 @@ function ResetProgress() {
   return (
     <section aria-labelledby="reset-title" className="border-t hairline pt-8">
       <h2 id="reset-title" className="font-display text-xl text-ivory">Start afresh</h2>
-      <p className="mt-1 max-w-xl text-sm text-ivory-mute">Clears every stamp, exhibit and your name from this device. This can&rsquo;t be undone.</p>
+      <p className="mt-1 max-w-xl text-sm text-ivory-mute">Clears every badge, exhibit and your name from this device. This can&rsquo;t be undone.</p>
       <Button className="mt-4" variant="ghost" icon="reset" onClick={() => ref.current?.showModal()}>
         Reset my progress…
       </Button>

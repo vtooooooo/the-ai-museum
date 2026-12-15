@@ -17,24 +17,25 @@ src/
     wings/[wing]/page.tsx
     galleries/[gallery]/page.tsx
     galleries/[gallery]/[exhibit]/page.tsx
+    galleries/[gallery]/badge/page.tsx
     passport/page.tsx
     about/page.tsx
     not-found.tsx, opengraph-image.tsx, icon.svg, sitemap.ts, robots.ts
   content/                     typed museum content (no React)
-    types.ts                   Wing, Gallery, ExhibitMeta, Character, ConceptId …
-    wings.ts  characters.ts  site.ts  sources.ts
-    galleries/gNN-*.ts         one file per gallery: narrative + exhibit metadata
-    index.ts                   lookups: getGallery, getExhibit, allExhibits …
-  sim/                         pure simulation rules + scenario data (no React)
-    gNN/<exhibit>.ts           deterministic functions, unit-tested
-  exhibits/                    client components, one per exhibit
-    gNN/<Exhibit>.tsx
-    gNN/index.ts               { "gNN-e1": dynamic(() => import("./X")), … }
-    registry.ts                merges the ten gallery registries
+    types.ts                   Wing, Gallery, Exhibit, Activity (8 kinds), ConceptId …
+    wings.ts  site.ts  ui.ts  about.ts  sources.ts  timeline.ts
+    galleries/gNN-*.ts         one file per moment of the day: scene, badge, four exhibits
+    legacy.ts                  first-edition URLs → new pages (308 redirects)
+    index.ts                   lookups and journey links (next exhibit, badge, next gallery)
+  sim/
+    activities.ts              pure rules for every activity kind, unit-tested
   components/
-    chrome/                    header, footer, breadcrumbs, skip link
-    museum/                    GalleryHero, Encounter, ExhibitPath, ExhibitNav, ExhibitShell, StampSeal, AtlasOrb, CharacterGlyph, Motif, MuseumMap
-    ui/                        interaction primitives (ChoiceChips, SortBoard, Slider, Toggle, Meter, Feedback, SimLabel, Disclosure, CodeBlock, Button)
+    activity/Activity.tsx      one renderer for all activity kinds
+    exhibit/                   ExhibitView (Understand → Experience → Learn → Next), GalleryStart, BadgeView
+    chrome/                    header, footer, skip link
+    museum/                    StampSeal (badge), Motif, MuseumMap
+    entrance/, timeline/       homepage
+    ui/                        Button, Disclosure, Feedback, Icon, SimLabel
   lib/
     progress/                  schema.ts (versioned, validated) · storage.ts (safe localStorage) · store.ts (external store) · hooks.ts · derive.ts
     souvenir/                  canvas renderer + download/share
@@ -48,30 +49,21 @@ docs/                          planning & governance documents
 
 ## Key decisions
 
-1. **Content is data.** Galleries, exhibits, narrative, revelations and source-concept references live in `src/content`. Pages and the map are generated from it; adding an exhibit means adding metadata + a component + a registry line.
-2. **Simulation rules are pure.** Each exhibit's rules (scoring, state transitions, formulas) live in `src/sim/gNN/*.ts` as deterministic functions with their scenario data. Components only render state and call these functions. No `Math.random` in any simulation.
-3. **Code splitting per exhibit.** `exhibits/gNN/index.ts` uses `next/dynamic` so an exhibit's code downloads only on its own page. The entrance imports no exhibit code.
-4. **Exhibit contract.**
-   ```ts
-   export interface ExhibitProps {
-     /** Call once the exhibit's completion criteria are met (idempotent). */
-     onComplete: () => void;
-     /** Whether the visitor has completed this exhibit before (replay). */
-     previouslyCompleted: boolean;
-   }
-   ```
-   `ExhibitShell` renders objective, simulation label, stage, revelation (locked until `onComplete`, with "Show the explanation now"), deeper layer, reflection, reset (remounts the stage via `key`) and next links. Exhibits never write progress directly.
-5. **Progress store.** `useSyncExternalStore` over a tiny module store. Schema `{ version: 1, visitorName, galleries: {id: {visitedAt}}, exhibits: {id: {visitedAt, completedAt?}}, storySeen }`. On load: parse → validate shape → drop unknown IDs → fall back to a fresh state on any failure. If `localStorage` throws (private mode, quota, disabled), progress continues in memory and the passport shows a notice. Server snapshot is the empty state, so prerendered HTML never depends on storage.
-6. **Stamps are derived**, never stored: a gallery is complete when its four exhibits have `completedAt`.
-7. **URLs.** `/galleries/hall-of-intelligence/prediction-machine` — slugs from content; `generateStaticParams` + `dynamicParams = false`. Back/forward work because every view state that matters is a route.
+1. **Content is data.** Every exhibit is a typed object: title, optional one-line prompt, an `activity` (choose, pickMany, order, sort, match, spot, scale, steps), a one- or two-sentence `learn` with the term in `*asterisks*`, optional `deeper` and `courseDetail`, and `concepts`. Adding an exhibit needs no new component.
+2. **Rules are pure.** Checking an answer (`src/sim/activities.ts`) is deterministic and unit-tested. No `Math.random`.
+3. **One flow.** `ExhibitView` shows the title and the activity; once the visitor acts it records completion, then reveals the takeaway, optional "Go deeper", Next and Try again. Any outcome completes the exhibit — learning from mistakes counts.
+4. **Badges.** After exhibit 4, Next goes to `/galleries/[gallery]/badge`. The badge is earned only when all four exhibits are complete; the badge page otherwise lists what's left.
+5. **Progress store.** `useSyncExternalStore` over a tiny module store. Schema `{ version: 2, visitorName, galleries: {id: {visitedAt}}, exhibits: {id: {visitedAt, completedAt?}} }`. Version 1 data (first edition) is migrated: completions are kept only for galleries whose four exhibits were all complete — so earned stamps become earned badges — and dropped elsewhere, because the redesigned exhibits teach different things; visits and name are kept. On load: parse → validate shape → drop unknown IDs → fall back to a fresh state on any failure. If `localStorage` throws (private mode, quota, disabled), progress continues in memory and the passport shows a notice. Server snapshot is the empty state, so prerendered HTML never depends on storage.
+6. **Badges are derived**, never stored: a gallery is complete when its four exhibits have `completedAt`.
+7. **URLs.** `/galleries/wake-up/guess-the-missing-word` — slugs from content; `generateStaticParams` + `dynamicParams = false`. Back/forward work because every view state that matters is a route.
 8. **Theming.** Gallery root sets `--accent`/`--accent-soft`; Tailwind utilities `text-accent`, `bg-accent-soft`, `border-accent` read them.
-9. **Souvenir.** Drawn on a `<canvas>` (1200×630) with the passport stamps re-rendered as vector paths; exported via `toBlob` → download link; `navigator.share({ files })` when `canShare` allows.
-10. **Accessibility utilities.** `Feedback` is a polite live region; `SortBoard` offers select-then-place for keyboard/touch with drag as an extra; `useReducedMotion` from Motion plus CSS media query.
+9. **Souvenir.** Drawn on a `<canvas>` (1200×630) with the badges re-rendered as vector paths; exported via `toBlob` → download link; `navigator.share({ files })` when `canShare` allows.
+10. **Accessibility.** Every activity is buttons (no drag): radio-pill groups for sorting, up/down buttons for ordering, tap-left-then-right for matching. `Feedback` is a polite live region; `useReducedMotion` from Motion plus CSS media query.
 
 ## Testing strategy
 
-- **Unit (Vitest):** every `src/sim` module (state transitions, scoring, formula edge cases), progress schema (valid, corrupted JSON, wrong version, unknown IDs, storage throwing), derived stamps, content integrity (40 exhibits, unique IDs/slugs, 4 per gallery, every concept in CONTENT_COVERAGE.md referenced, `next` links valid), colour contrast of tokens.
-- **E2E (Playwright, production build):** entrance → map → gallery → exhibit; direct links; back/forward; each of the 40 exhibits completed through real UI interactions; reset/replay; stamps after gallery completion; persistence after reload; corrupted storage recovery; passport name + souvenir download (PNG bytes checked); reset-with-confirmation; keyboard-only completion of a sort exhibit; reduced-motion; mobile viewport navigation and an exhibit on touch.
+- **Unit (Vitest):** activity rules, progress schema (valid, corrupted, v1 migration, unknown IDs, storage throwing), content integrity and copy limits (40 exhibits, 4 per gallery, one-sentence scenes and prompts, ≤2-sentence takeaways, no old storyline names, every activity kind used), legacy redirects, coverage matrix, colour contrast.
+- **E2E (Playwright, production build):** the whole day — all 40 exhibits through Next buttons, ten badges, finale, passport and reload; a badge only after exactly four; out-of-order visits; map, timeline, footer, redirects, 404s; passport name, souvenir download, reset, corrupted and blocked storage; keyboard-only sorting, reduced motion, accessible names; phone layouts and touch.
 
 ## Deployment
 

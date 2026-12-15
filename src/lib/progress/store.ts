@@ -13,7 +13,6 @@ export interface ProgressStore {
   visitGallery(id: GalleryId): void;
   visitExhibit(id: ExhibitId): void;
   completeExhibit(id: ExhibitId): void;
-  markStorySeen(id: GalleryId): void;
   setVisitorName(name: string): void;
   reset(): void;
 }
@@ -95,11 +94,6 @@ export function createProgressStore(storage: SafeStorage, now: () => number = Da
         d.exhibits[id] = rec;
         const g = id.slice(0, 3) as GalleryId;
         if (!d.galleries[g]) d.galleries[g] = { visitedAt: now() };
-      });
-    },
-    markStorySeen(id) {
-      update((d) => {
-        d.storySeen[id] = true;
       });
     },
     setVisitorName(name) {

@@ -97,9 +97,9 @@ export function Archway() {
         <path d="M70 480 V200 a130 130 0 0 1 260 0 V480 Z" fill="url(#arch-light)" />
         <g clipPath="url(#arch-clip)" className="text-ivory">
           <g className="animate-drift" style={{ transformOrigin: "200px 300px" }} opacity="0.55">
-            <Motif id="constellation" x={40} y={110} width={320} height={320} />
+            <Motif id="sunrise" x={80} y={250} width={240} height={240} />
           </g>
-          {["predict", "context", "agent", "tools", "verify", "connect", "skills", "value"].map((w, i) => (
+          {["6:00", "7:30", "9:00", "2:00", "5:30", "7:00", "8:30", "10:30"].map((w, i) => (
             <text
               key={w}
               x={110 + (i % 2) * 120 + (i % 3) * 14}

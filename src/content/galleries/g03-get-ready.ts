@@ -1,0 +1,122 @@
+import type { Gallery } from "../types";
+
+export const g03: Gallery = {
+  id: "g03",
+  number: 3,
+  slug: "get-ready",
+  wingId: "technology",
+  time: "7:30 AM",
+  title: "Get Ready",
+  scene: "You shower, get dressed and pick the right things for the day ahead.",
+  source: "Claude Platform",
+  accent: "#6F96F0",
+  motif: "shirt",
+  badge: { name: "Right Fit" },
+  summary: "Different AI models suit different jobs. Apps use AI through code, built from simple blocks and kept in check with controls.",
+  exhibits: [
+    {
+      id: "g03-e1",
+      galleryId: "g03",
+      number: 1,
+      slug: "right-model-for-the-job",
+      title: "The right model for the job",
+      prompt: "Like shoes for the occasion, match each job to a model.",
+      activity: {
+        kind: "match",
+        pairs: [
+          { id: "fast", left: "Sort 1,000 short emails", right: "Small: fastest and cheapest" },
+          { id: "balanced", left: "Write a friendly reply", right: "Medium: balanced" },
+          { id: "power", left: "Solve a really hard puzzle", right: "Large: thinks hardest, costs most" },
+        ],
+        right: ["power", "fast", "balanced"],
+      },
+      learn: "Small models are quick and cheap; big ones think harder but cost more. Picking the right one is called *model selection*.",
+      deeper: [
+        "In the course: Haiku is the fastest and cheapest, Sonnet balances intelligence, speed and cost, Opus is for deep reasoning and complex coding, and Fable — pricier still — is for the toughest challenges.",
+      ],
+      courseDetail: true,
+      concepts: ["c3.models", "c4.modelSelection"],
+    },
+    {
+      id: "g03-e2",
+      galleryId: "g03",
+      number: 2,
+      slug: "just-enough",
+      title: "Just enough",
+      prompt: "How big a model do you need to check the spelling in a short text?",
+      activity: {
+        kind: "scale",
+        stops: [
+          { id: "small", label: "Small", outcome: "Done in a blink, for almost nothing. Perfect for a quick job.", verdict: "best" },
+          { id: "medium", label: "Medium", outcome: "Works well, but a bit slower and pricier than this job needs.", verdict: "ok" },
+          { id: "large", label: "Large", outcome: "Same result, but slower and more expensive — like wearing a ball gown to brush your teeth.", verdict: "no" },
+        ],
+      },
+      learn: "Bigger isn't always better. Speed, cost and quality pull against each other, so you choose by how hard the job is — a *trade-off*.",
+      concepts: ["c4.modelSelection"],
+    },
+    {
+      id: "g03-e3",
+      galleryId: "g03",
+      number: 3,
+      slug: "chat-or-code",
+      title: "Chat or code?",
+      prompt: "How should your mirror app ask the AI for an outfit tip every morning, all by itself?",
+      activity: {
+        kind: "choose",
+        layout: "pair",
+        options: [
+          {
+            id: "chat",
+            label: "You type the question into a chat app every morning",
+            verdict: "no",
+            feedback: "That works for you, but the app can't do it by itself.",
+          },
+          {
+            id: "code",
+            label: "The app sends the question to the AI through code",
+            verdict: "best",
+            feedback: "Yes. Apps talk to AI directly, without anyone typing.",
+          },
+        ],
+      },
+      learn: "Chatting is how people talk to AI. Apps talk to it through code instead, using an *API*.",
+      deeper: [
+        "Through the API, the app chooses the model, gives standing instructions (a system prompt), sends messages and sets a limit on answer length (tokens) — so it controls cost and how answers look.",
+        "Developers work with REST APIs, SDKs, a command-line tool and a console for keys, usage and testing prompts.",
+      ],
+      courseDetail: true,
+      concepts: ["c3.programmatic", "c3.control", "c4.api", "c3.components"],
+    },
+    {
+      id: "g03-e4",
+      galleryId: "g03",
+      number: 4,
+      slug: "build-scale-run",
+      title: "Build, scale, run",
+      prompt: "Where does each part of an AI app belong?",
+      activity: {
+        kind: "sort",
+        groups: [
+          { id: "build", label: "Build" },
+          { id: "scale", label: "Scale" },
+          { id: "run", label: "Run" },
+        ],
+        items: [
+          { id: "message", label: "Sending a message to the model", group: "build" },
+          { id: "search", label: "Searching the web", group: "build" },
+          { id: "retry", label: "Trying again when something fails", group: "scale" },
+          { id: "crowd", label: "Serving thousands of people at once", group: "scale" },
+          { id: "dashboard", label: "A dashboard of who uses what", group: "run" },
+          { id: "tests", label: "Testing answers for quality", group: "run" },
+        ],
+      },
+      learn: "Apps are made from basic blocks, kept running by support systems and watched with controls: *build with primitives, scale with infrastructure, run with controls*.",
+      deeper: [
+        "In the course: primitives include the Messages API, tools, files, web search and MCP; infrastructure includes managed agents, retries, queues and memory; controls include dashboards, evaluations and workspaces.",
+      ],
+      courseDetail: true,
+      concepts: ["c3.layers", "c3.principle"],
+    },
+  ],
+};

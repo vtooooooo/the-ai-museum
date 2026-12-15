@@ -11,44 +11,34 @@ test.describe("Accessibility & motion", () => {
   });
 
   test("a sorting exhibit can be completed with the keyboard alone", async ({ page }) => {
-    await openExhibit(page, "hall-of-intelligence", "two-kinds-of-intelligence");
+    await openExhibit(page, "/galleries/wake-up/predict-or-create");
     const sorts: Array<[string, string]> = [
-      ["Payment fraud detection", "Predictive AI"],
-      ["Inbox spam filter", "Predictive AI"],
-      ["Spare-parts recommendations", "Predictive AI"],
-      ["Motor failure forecast", "Predictive AI"],
-      ["Customer newsletter writer", "Generative AI"],
-      ["Dashboard code generator", "Generative AI"],
+      ["Moving junk email to spam", "Sorts or predicts"],
+      ["Chance of rain today", "Sorts or predicts"],
+      ["A birthday poem for a friend", "Creates something new"],
+      ["A picture of a cat in space", "Creates something new"],
+      ["Which song to play next", "Sorts or predicts"],
     ];
-    for (const [item, bin] of sorts) {
-      await page.getByRole("button", { name: new RegExp(`^${item}`) }).focus();
-      await page.keyboard.press("Enter");
-      await page.getByRole("button", { name: `Place ${item} in ${bin}` }).focus();
-      await page.keyboard.press("Enter");
+    for (const [item, group] of sorts) {
+      await page.getByRole("radiogroup", { name: item }).getByRole("radio", { name: group }).focus();
+      await page.keyboard.press("Space");
+      await expect(page.getByRole("radiogroup", { name: item }).getByRole("radio", { name: group })).toHaveAttribute("aria-checked", "true");
     }
-    await page.getByRole("button", { name: "Check my sorting" }).focus();
+    await page.getByRole("button", { name: "Check", exact: true }).focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByText("Four predict, two create.")).toBeVisible();
-    // Radio groups support arrow keys.
-    const audience = page.getByRole("radiogroup", { name: "Audience" });
-    await audience.getByRole("radio", { name: "Engineers" }).focus();
-    for (let i = 0; i < 3; i++) {
-      await page.getByRole("button", { name: "Generate" }).focus();
-      await page.keyboard.press("Enter");
-      await page.getByRole("radiogroup", { name: i % 2 ? "Tone" : "Audience" }).getByRole("radio", { checked: true }).focus();
-      await page.keyboard.press("ArrowRight");
-    }
-    await expect(page.getByText("Exhibit complete", { exact: true })).toBeVisible();
+    await expect(page.locator("[data-learn]")).toContainText("Generative AI");
+    await expect(page.locator("[data-next]")).toBeVisible();
+    await page.locator("[data-next]").focus();
+    await expect(page.locator("[data-next]")).toBeFocused();
   });
 
   test("deeper layer is collapsed by default and toggles with aria-expanded", async ({ page }) => {
-    await openExhibit(page, "hall-of-intelligence", "prediction-machine");
-    await page.getByRole("button", { name: "Show the explanation now" }).click();
+    await openExhibit(page, "/galleries/wake-up/guess-the-missing-word");
+    await page.getByRole("button", { name: "teeth" }).click();
     const toggle = page.getByRole("button", { name: /Go deeper/ });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByText("Next-token prediction", { exact: true })).toBeVisible();
   });
 
   test("reduced motion: entrance navigates without the door animation", async ({ browser }) => {
@@ -56,14 +46,14 @@ test.describe("Accessibility & motion", () => {
     const page = await ctx.newPage();
     await page.goto("/");
     await page.getByRole("button", { name: "Step inside" }).click();
-    await expect(page).toHaveURL(/hall-of-intelligence$/, { timeout: 2_000 });
+    await expect(page).toHaveURL(/wake-up$/, { timeout: 2_000 });
     const duration = await page.evaluate(() => getComputedStyle(document.querySelector(".animate-rise") ?? document.body).animationDuration);
     expect(parseFloat(duration)).toBeLessThan(0.01); // animations collapse to ~0 under reduced motion
     await ctx.close();
   });
 
   test("every interactive control on an exhibit page has an accessible name", async ({ page }) => {
-    await openExhibit(page, "hall-of-intelligence", "memory-chamber");
+    await openExhibit(page, "/galleries/wake-up/too-much-to-remember");
     const unnamed = await page.evaluate(() =>
       [...document.querySelectorAll("button, a[href], input, [role=radio], [role=switch], [role=tab]")]
         .filter((el) => !(el as HTMLElement).innerText?.trim() && !el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby") && !(el as HTMLInputElement).labels?.length)

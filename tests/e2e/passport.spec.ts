@@ -8,13 +8,13 @@ function seed() {
     const t = Date.now();
     const ex: Record<string, unknown> = {};
     for (const id of list) ex[id] = { visitedAt: t, completedAt: t };
-    localStorage.setItem(key, JSON.stringify({ version: 1, visitorName: "", galleries: {}, exhibits: ex, storySeen: {} }));
+    localStorage.setItem(key, JSON.stringify({ version: 2, visitorName: "", galleries: {}, exhibits: ex }));
   };
 }
 const all = Array.from({ length: 10 }, (_, g) => [1, 2, 3, 4].map((n) => `g${String(g + 1).padStart(2, "0")}-e${n}`)).flat();
 
 test.describe("Explorer passport", () => {
-  test("shows ten stamps and accurate progress, persisting across reloads", async ({ page }) => {
+  test("shows ten badges and accurate progress, persisting across reloads", async ({ page }) => {
     await page.goto("/passport");
     await expect(page.locator("[data-stamp]")).toHaveCount(10);
     await expect(page.getByTestId("passport-exhibits")).toHaveText("0 / 40");
@@ -23,15 +23,17 @@ test.describe("Explorer passport", () => {
     await expect(page.getByTestId("passport-exhibits")).toHaveText("5 / 40");
     await expect(page.getByTestId("passport-stamps")).toHaveText("1 / 10");
     await expect(page.locator('[data-stamp="g01"]')).toHaveAttribute("data-earned", "true");
+    await expect(page.locator('[data-stamp="g01"]')).toContainText("6:00 AM · Early Riser");
     await expect(page.locator('[data-stamp="g03"]')).toHaveAttribute("data-earned", "false");
-    await expect(page.locator('[data-stamp="g03"]')).toContainText("1 of 4 exhibits");
+    await expect(page.locator('[data-stamp="g03"]')).toContainText("7:30 AM · 1 of 4");
     await expect(page.getByRole("heading", { name: "Exhibit log" })).toHaveCount(0);
     await expect(page.getByTestId("header-progress")).toHaveText("5/40");
-    // Exhibit-level progress is still tracked: the gallery lists it, and a completed exhibit replays.
+    // Exhibit-level progress is still tracked: the gallery lists it, and a done exhibit can be replayed.
     await page.locator('[data-stamp="g01"]').getByRole("link").click();
-    await page.getByRole("link", { name: /^Exhibit 2: .+\. Completed\.$/ }).click();
-    await expect(page.getByText("Completed before — replaying")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Show the explanation now" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Badge collected" })).toBeVisible();
+    await page.getByRole("link", { name: /^Exhibit 2: .+\. Done$/ }).click();
+    await expect(page.locator("[data-activity]")).toBeVisible();
+    await expect(page.locator('[data-exhibit-step="g01-e2"]')).toHaveAttribute("data-done", "true");
   });
 
   test("optional name is saved locally and personalises the passport", async ({ page }) => {
@@ -91,7 +93,7 @@ test.describe("Explorer passport", () => {
     await page.goto("/passport");
     await expect(page.getByText("We repaired your saved progress")).toBeVisible();
     await expect(page.getByTestId("passport-exhibits")).toHaveText("0 / 40");
-    await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ version: 1, exhibits: { "g01-e1": { visitedAt: 1, completedAt: 2 }, "evil-e9": { visitedAt: 1 } }, galleries: [] })), KEY);
+    await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ version: 2, exhibits: { "g01-e1": { visitedAt: 1, completedAt: 2 }, "evil-e9": { visitedAt: 1 } }, galleries: [] })), KEY);
     await page.reload();
     await expect(page.getByTestId("passport-exhibits")).toHaveText("1 / 40");
   });
@@ -102,9 +104,9 @@ test.describe("Explorer passport", () => {
     });
     await page.goto("/passport");
     await expect(page.getByText("Progress can't be saved in this browser")).toBeVisible();
-    await page.goto("/galleries/hall-of-intelligence/prediction-machine");
+    await page.goto("/galleries/wake-up/guess-the-missing-word");
     await expect(page.locator("#exhibit-title")).toBeVisible();
-    await page.getByRole("button", { name: /^faster/ }).click();
-    await expect(page.getByLabel(/Sentence so far: Our new conveyor line is faster/)).toBeVisible();
+    await page.getByRole("button", { name: "teeth" }).click();
+    await expect(page.locator("[data-learn]")).toContainText("next-token prediction");
   });
 });

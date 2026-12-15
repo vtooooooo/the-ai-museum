@@ -1,7 +1,12 @@
 import { GALLERY_IDS, type ExhibitId, type GalleryId } from "@/content/types";
 
 export const STORAGE_KEY = "ai-museum:progress";
-export const SCHEMA_VERSION = 1;
+/**
+ * v2: "A Day in Your Life". The forty exhibits were rebuilt, so v1 progress is migrated:
+ * a gallery that was fully completed keeps its four completions (its badge), partly
+ * completed galleries keep their visits but not their completions. See migrateV1.
+ */
+export const SCHEMA_VERSION = 2;
 
 export interface ExhibitRecord {
   visitedAt: number;
@@ -13,14 +18,12 @@ export interface ProgressState {
   visitorName: string;
   galleries: Partial<Record<GalleryId, { visitedAt: number }>>;
   exhibits: Partial<Record<ExhibitId, ExhibitRecord>>;
-  /** Galleries whose story scene the visitor has seen or skipped. */
-  storySeen: Partial<Record<GalleryId, true>>;
 }
 
 export const MAX_NAME_LENGTH = 40;
 
 export function emptyProgress(): ProgressState {
-  return { version: SCHEMA_VERSION, visitorName: "", galleries: {}, exhibits: {}, storySeen: {} };
+  return { version: SCHEMA_VERSION, visitorName: "", galleries: {}, exhibits: {} };
 }
 
 const GALLERY_SET = new Set<string>(GALLERY_IDS);
@@ -47,9 +50,10 @@ export function parseProgress(raw: string | null): { state: ProgressState; recov
   } catch {
     return { state: emptyProgress(), recovered: true };
   }
-  if (!isRecord(data) || data.version !== SCHEMA_VERSION) {
+  if (!isRecord(data) || (data.version !== SCHEMA_VERSION && data.version !== 1)) {
     return { state: emptyProgress(), recovered: true };
   }
+  const fromV1 = data.version === 1;
   const state = emptyProgress();
   let dirty = false;
   state.visitorName = sanitizeName(data.visitorName);
@@ -72,11 +76,19 @@ export function parseProgress(raw: string | null): { state: ProgressState; recov
     }
   } else if (data.exhibits !== undefined) dirty = true;
 
-  if (isRecord(data.storySeen)) {
-    for (const [id, v] of Object.entries(data.storySeen)) {
-      if (GALLERY_SET.has(id) && v === true) state.storySeen[id as GalleryId] = true;
-      else dirty = true;
+  if (fromV1) migrateV1(state);
+  return { state, recovered: dirty };
+}
+
+/** Keep completions only for galleries whose four v1 exhibits were all complete. */
+export function migrateV1(state: ProgressState): void {
+  for (const g of GALLERY_IDS) {
+    const ids = [1, 2, 3, 4].map((n) => `${g}-e${n}` as ExhibitId);
+    const whole = ids.every((id) => state.exhibits[id]?.completedAt !== undefined);
+    if (whole) continue;
+    for (const id of ids) {
+      const rec = state.exhibits[id];
+      if (rec) state.exhibits[id] = { visitedAt: rec.visitedAt };
     }
   }
-  return { state, recovered: dirty };
 }

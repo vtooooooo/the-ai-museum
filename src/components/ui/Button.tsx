@@ -55,6 +55,7 @@ export function ButtonLink({
   className?: string;
   children: ReactNode;
   "aria-label"?: string;
+  "data-next"?: boolean;
 }) {
   return (
     <Link href={href} className={cn(base, variants[variant], sizes[size], className)} {...rest}>

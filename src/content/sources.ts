@@ -17,7 +17,7 @@ export const ASSETS = [
   { name: "Fraunces", use: "Display typography", licence: "SIL Open Font License 1.1", via: "Fontsource" },
   { name: "Inter", use: "Body typography", licence: "SIL Open Font License 1.1", via: "Fontsource" },
   { name: "JetBrains Mono", use: "Technical labels", licence: "SIL Open Font License 1.1", via: "Fontsource" },
-  { name: "Illustrations, motifs, stamps, characters, diagrams", use: "Throughout", licence: "Original work for this project", via: "SVG & Canvas" },
+  { name: "Illustrations, motifs, badges, diagrams", use: "Throughout", licence: "Original work for this project", via: "SVG & Canvas" },
 ] as const;
 
 export const VERIFY_CLAIMS = [

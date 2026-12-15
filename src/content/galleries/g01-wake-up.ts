@@ -1,0 +1,116 @@
+import type { Gallery } from "../types";
+
+export const g01: Gallery = {
+  id: "g01",
+  number: 1,
+  slug: "wake-up",
+  wingId: "discovery",
+  time: "6:00 AM",
+  title: "Wake Up",
+  scene: "Your alarm rings, and you ask your phone a few questions while the kettle boils.",
+  source: "AI: Capabilities & Limitations",
+  accent: "#E0915F",
+  motif: "sunrise",
+  badge: { name: "Early Riser" },
+  summary: "AI predicts words from patterns. It can sound sure and still be wrong — so you check what matters.",
+  exhibits: [
+    {
+      id: "g01-e1",
+      galleryId: "g01",
+      number: 1,
+      slug: "guess-the-missing-word",
+      title: "Guess the missing word",
+      activity: {
+        kind: "choose",
+        text: "I brush my ___ every morning.",
+        options: [
+          { id: "teeth", label: "teeth", verdict: "best", feedback: "“Teeth” is the most likely word. “Hair” also fits. “Shoes” is very unlikely here." },
+          { id: "hair", label: "hair", verdict: "ok", feedback: "“Hair” fits too! “Teeth” is a little more likely, and “shoes” very unlikely." },
+          { id: "shoes", label: "shoes", verdict: "no", feedback: "Possible, but unlikely. After “brush my”, people usually say “teeth” or “hair”." },
+        ],
+      },
+      learn: "AI writes by guessing the most likely next word, using patterns from lots of text it has read. This is called *next-token prediction*.",
+      deeper: [
+        "A model first learns patterns from huge amounts of text (pretraining). It is then trained further to be a helpful assistant (fine-tuning).",
+        "It predicts what sounds likely, not what is true. Think of it as a prediction engine, not a guaranteed source of facts.",
+      ],
+      concepts: ["c1.tokens", "c1.training", "c1.principle"],
+    },
+    {
+      id: "g01-e2",
+      galleryId: "g01",
+      number: 2,
+      slug: "sounds-sure-but-wrong",
+      title: "Sounds sure, but wrong",
+      prompt: "Tap the part your phone made up about the bakery.",
+      aiText: true,
+      activity: {
+        kind: "spot",
+        parts: [
+          { id: "a", text: "Good morning!", feedback: "That's just a greeting. Look for a fact that sounds impressive." },
+          { id: "b", text: "The bakery on your street opens at 7:00.", feedback: "Opening times are easy to check — and this one is right." },
+          { id: "c", text: "It sells fresh bread and croissants.", feedback: "Most bakeries do! Look for something harder to believe." },
+          {
+            id: "d",
+            text: "It won the World's Best Bakery prize three years in a row.",
+            mistake: true,
+            feedback: "There is no such prize. The AI made it up — and said it just as confidently as the true parts.",
+          },
+        ],
+      },
+      learn: "AI can say false things in a very confident voice. This is called a *hallucination* — so check facts that matter.",
+      deeper: [
+        "Other habits to watch for: agreeing with you too easily, giving long answers when short ones would do, and refusing harmless requests.",
+        "A model only knows what it learned up to a certain date, and its knowledge can be patchy or biased. A person should check anything important — an email, a CV, research about someone.",
+      ],
+      concepts: ["c1.behaviours", "c1.knowledge", "c1.oversight"],
+    },
+    {
+      id: "g01-e3",
+      galleryId: "g01",
+      number: 3,
+      slug: "too-much-to-remember",
+      title: "Too much to remember",
+      activity: {
+        kind: "choose",
+        text: "You tell your assistant forty things before breakfast. Which one is it most likely to lose track of?",
+        options: [
+          { id: "first", label: "The first thing you said", verdict: "ok", feedback: "Beginnings tend to stick. Things in the middle of a long chat are the easiest to lose." },
+          { id: "middle", label: "Something in the middle", verdict: "best", feedback: "Yes. In a long chat, details in the middle are the easiest to lose." },
+          { id: "last", label: "The last thing you said", verdict: "no", feedback: "The most recent thing is usually remembered best. The middle is easier to lose." },
+        ],
+      },
+      learn: "AI can only keep so much in mind at once — its *context window*. In a long chat, details in the middle are the easiest to lose.",
+      deeper: [
+        "Losing the middle is a tendency, not a rule. Short summaries, saved memory, search tools and reusable instructions (skills) all help.",
+        "Clear roles, a clear format and clear rules in your request also make answers more reliable.",
+      ],
+      concepts: ["c1.context", "c1.primacyRecency", "c1.mitigations"],
+    },
+    {
+      id: "g01-e4",
+      galleryId: "g01",
+      number: 4,
+      slug: "predict-or-create",
+      title: "Predict or create?",
+      prompt: "What is the AI doing in each job?",
+      activity: {
+        kind: "sort",
+        groups: [
+          { id: "predict", label: "Sorts or predicts" },
+          { id: "create", label: "Creates something new" },
+        ],
+        items: [
+          { id: "spam", label: "Moving junk email to spam", group: "predict" },
+          { id: "rain", label: "Chance of rain today", group: "predict" },
+          { id: "poem", label: "A birthday poem for a friend", group: "create" },
+          { id: "picture", label: "A picture of a cat in space", group: "create" },
+          { id: "song", label: "Which song to play next", group: "predict" },
+        ],
+      },
+      learn: "Some AI sorts and predicts, like a spam filter. *Generative AI* creates new things, like a poem — and you can steer it with clear instructions.",
+      deeper: ["You can steer generative AI with a role, a format and examples. It usually follows, but not always — so check the result."],
+      concepts: ["c1.tradVsGen", "c1.steerability"],
+    },
+  ],
+};

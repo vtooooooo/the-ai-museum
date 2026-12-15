@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 export type IconName =
-  | "check" | "cross" | "alert" | "info" | "arrow-right" | "arrow-left" | "reset" | "lock" | "unlock"
+  | "check" | "cross" | "alert" | "info" | "arrow-right" | "arrow-left" | "arrow-up" | "arrow-down" | "reset" | "lock" | "unlock"
   | "map" | "passport" | "play" | "pause" | "step" | "eye" | "spark" | "download" | "share" | "flag" | "plus" | "minus" | "chevron-down";
 
 const PATHS: Record<IconName, string> = {
@@ -11,6 +11,8 @@ const PATHS: Record<IconName, string> = {
   info: "M12 21a9 9 0 100-18 9 9 0 000 18zm0-11v6m0-9v.5",
   "arrow-right": "M5 12h14m-6-6l6 6-6 6",
   "arrow-left": "M19 12H5m6-6l-6 6 6 6",
+  "arrow-up": "M12 19V5m-6 6l6-6 6 6",
+  "arrow-down": "M12 5v14m-6-6l6 6 6-6",
   reset: "M4 12a8 8 0 101.7-4.9M4 4v4h4",
   lock: "M7 11V8a5 5 0 0110 0v3M5 11h14v9H5z",
   unlock: "M7 11V8a5 5 0 019.6-2M5 11h14v9H5z",
