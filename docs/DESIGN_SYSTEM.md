@@ -63,7 +63,7 @@ Rules: one display line per view; eyebrows only where they orient ("Wing II · G
 ## Components (shared, `src/components`)
 
 - **Chrome:** `SiteHeader` (logo, Map, Passport, About, progress ring), `SkipLink`, `SiteFooter`.
-- **Exhibit:** `ExhibitView` (title → activity → takeaway → Next), `Activity` (all interaction kinds), `GalleryStart`, `BadgeView`.
+- **Exhibit:** `ExhibitView` (title → activity → takeaway → Next), `GalleryStart`, `BadgeView`. Activity kit (`exhibits/kit.tsx`): `Ask` (conversation bar with tappable examples), `Says`/`You` (simulated reply, your words), `Choice`, `Chip`, `Stepper`, `Steps` (an agent's log, revealed step by step), `Note`. Working objects: `TaskApp`, the mannequin, fridge, route map and maze — drawn with SVG and tokens, no images.
 - **Museum:** `StampSeal` (badge), `Motif` (ten line drawings, one per moment of the day), `MuseumMap`.
 - **Primitives:** `Button`/`ButtonLink`, `Disclosure` ("Go deeper"), `Feedback` (live region), `SimLabel`, `Icon`.
 

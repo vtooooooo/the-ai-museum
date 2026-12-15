@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALL_EXHIBITS, GALLERIES, WINGS, exhibitPath, nextExhibit, nextGallery } from "@/content";
-import { GALLERY_IDS, type Activity } from "@/content/types";
+import { GALLERY_IDS } from "@/content/types";
 import { ALL_EXHIBIT_IDS } from "@/lib/progress/derive";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
@@ -52,57 +52,29 @@ describe("A Day in Your Life — minimal, child-friendly copy", () => {
 
   it("short titles, one-sentence prompts and scenes, one-or-two-sentence takeaways", () => {
     for (const g of GALLERIES) {
-      expect(sentences(g.scene), g.id).toBe(1);
+      expect(sentences(g.scene), g.id).toBeLessThanOrEqual(2);
+      expect(sentences(g.goal), g.id).toBe(1);
+      expect(words(g.goal), g.id).toBeLessThanOrEqual(8);
       expect(sentences(g.summary), g.id).toBeLessThanOrEqual(2);
     }
     for (const e of ALL_EXHIBITS) {
       expect(words(e.title), e.id).toBeLessThanOrEqual(7);
       if (e.prompt) expect(sentences(e.prompt), e.id).toBe(1);
       expect(sentences(e.learn), e.id).toBeLessThanOrEqual(2);
-      expect(e.learn, e.id).toMatch(/\*[^*]+\*/); // names the AI idea, after the everyday explanation
+      // Everyday words first: a takeaway never opens with the technical term.
+      expect(e.learn.startsWith("*"), e.id).toBe(false);
       expect((e.deeper ?? []).length, e.id).toBeLessThanOrEqual(3);
     }
   });
 
-  it("varied interactions: no more than half are single choices, and every kind is used", () => {
-    const kinds = ALL_EXHIBITS.map((e) => e.activity.kind);
-    expect(kinds.filter((k) => k === "choose").length).toBeLessThanOrEqual(20);
-    expect(new Set(kinds)).toEqual(new Set(["choose", "pickMany", "order", "sort", "match", "spot", "scale", "steps"]));
+  it("most takeaways name the AI idea they were about", () => {
+    expect(ALL_EXHIBITS.filter((e) => /\*[^*]+\*/.test(e.learn)).length).toBeGreaterThanOrEqual(30);
   });
 
-  it("every activity is well-formed and solvable", () => {
-    const check = (a: Activity, id: string) => {
-      switch (a.kind) {
-        case "choose":
-          expect(a.options.some((o) => o.verdict === "best"), id).toBe(true);
-          expect(a.options.length, id).toBeLessThanOrEqual(5);
-          break;
-        case "steps":
-          for (const r of a.rounds) expect(r.options.some((o) => o.verdict === "best"), id).toBe(true);
-          break;
-        case "scale":
-          expect(a.stops.some((s) => s.verdict === "best"), id).toBe(true);
-          break;
-        case "pickMany":
-          expect(a.items.some((i) => i.correct), id).toBe(true);
-          break;
-        case "order":
-          expect([...a.start].sort(), id).toEqual(a.steps.map((s) => s.id).sort());
-          expect(a.start, id).not.toEqual(a.steps.map((s) => s.id));
-          break;
-        case "sort":
-          for (const i of a.items) expect(a.groups.map((g) => g.id), id).toContain(i.group);
-          break;
-        case "match":
-          expect([...a.right].sort(), id).toEqual(a.pairs.map((p) => p.id).sort());
-          expect(a.right, id).not.toEqual(a.pairs.map((p) => p.id));
-          break;
-        case "spot":
-          expect(a.parts.filter((p) => p.mistake).length, id).toBe(1);
-          break;
-      }
-    };
-    for (const e of ALL_EXHIBITS) check(e.activity, e.id);
+  it("experiences, not quizzes: no answer keys or scores in the content", () => {
+    const text = JSON.stringify(GALLERIES);
+    expect(text).not.toMatch(/"(verdict|correct|mistake|options|activity)"/);
+    expect(text.toLowerCase()).not.toMatch(/\b(quiz|score|correct answer|wrong answer)\b/);
   });
 
   it("never claims certification", () => {

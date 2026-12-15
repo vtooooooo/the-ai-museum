@@ -38,8 +38,9 @@ gallery: ten moments, forty small hands-on discoveries, ten badges.
 | --- | --- | --- |
 | Routes | `src/app` | Next.js 16 App Router, fully static. `/galleries/[gallery]`, `/galleries/[gallery]/[exhibit]`, `/galleries/[gallery]/badge`; first-edition URLs redirect (`src/content/legacy.ts`) |
 | Content | `src/content` | Wings, galleries and every exhibit as typed data (`galleries/gNN-*.ts`); shared UI words in `ui.ts` |
-| Activity rules | `src/sim/activities.ts` | Pure, deterministic checks for every interaction kind, unit-tested |
-| Exhibit UI | `src/components/activity`, `src/components/exhibit` | One renderer for all activity kinds; the exhibit view handles the Understand → Experience → Learn → Next flow |
+| Simulations | `src/sim` | Pure, deterministic rules: schedule, workout, wardrobe, kitchen and agent loop, cooking skill, task app and its bug, routes, maze, tomorrow's routine. Free text is read with keyword rules; anything else gets a clarifying question |
+| Your day | `src/lib/day` | What you did in each gallery (saved in `localStorage`), read by later galleries |
+| Exhibit UI | `src/components/exhibits`, `src/components/exhibit` | One component per exhibit (task app, wardrobe and mannequin, fridge, route map, maze …); the exhibit view handles the Understand → Experience → Learn → Next flow |
 | Museum chrome | `src/components` | Map, passport, badge seal, entrance, timeline, UI primitives (`SimLabel`, `Disclosure`, …) |
 | Progress | `src/lib/progress` | Versioned schema (v2, with a v1 migration), safe storage wrapper, `useSyncExternalStore` store |
 | Souvenir | `src/lib/souvenir` | Canvas renderer, download/share helpers |
@@ -72,7 +73,7 @@ Then open http://localhost:3000.
 | `npm start` | Serve the production build on port 3000 |
 | `npm run typecheck` | TypeScript, strict mode |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
-| `npm test` | Vitest unit tests: activity rules, progress store and migration, content integrity and copy limits, coverage matrix, colour contrast |
+| `npm test` | Vitest unit tests: simulations, progress store and migration, content integrity and copy limits, coverage matrix, colour contrast |
 | `npm run test:e2e` | Playwright end-to-end tests, desktop and mobile (run `npm run build` first) |
 | `npm run verify` | Typecheck, lint, unit tests and build in one go |
 

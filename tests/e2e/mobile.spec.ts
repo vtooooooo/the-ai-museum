@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeActivity, openExhibit } from "./helpers";
+import { openExhibit } from "./helpers";
 
 test.describe("Mobile", () => {
   test("header navigation and map work on a phone", async ({ page }) => {
@@ -13,17 +13,23 @@ test.describe("Mobile", () => {
   });
 
   test("an exhibit can be completed with touch", async ({ page }) => {
-    await openExhibit(page, "/galleries/start-work/build-in-order");
-    await page.getByRole("button", { name: /^Move down/ }).first().tap();
-    await page.getByRole("button", { name: "Check", exact: true }).tap();
+    await openExhibit(page, "/galleries/get-ready/whats-in-your-wardrobe");
+    for (const [type, colour] of [["T-shirts", "Black t-shirt"], ["Shorts", "Grey shorts"], ["Shoes", "White shoes"]]) {
+      await page.getByRole("button", { name: type, exact: true }).tap();
+      await page.getByRole("button", { name: colour, exact: true }).tap();
+    }
+    await page.getByRole("button", { name: "Catalogue my wardrobe" }).tap();
     await expect(page.locator("[data-learn]")).toBeVisible();
     await page.locator("[data-next]").tap();
-    await expect(page.getByText("3 of 4")).toBeVisible();
-    await completeActivity(page, "best");
+    await expect(page.getByText("2 of 4")).toBeVisible();
+    await page.getByRole("button", { name: "Choose my outfit" }).tap();
+    // Only clothes you own, in your colours.
+    await expect(page.locator('[data-mannequin] [data-piece="top"]')).toHaveAttribute("data-color", "black");
+    await expect(page.locator('[data-mannequin] [data-piece="bottom"]')).toHaveAttribute("data-type", "shorts");
   });
 
   test("no page scrolls horizontally", async ({ page }) => {
-    for (const p of ["/", "/map", "/passport", "/about", "/galleries/wake-up", "/galleries/wake-up/too-much-to-remember", "/galleries/wake-up/badge", "/galleries/fix-a-problem"]) {
+    for (const p of ["/", "/map", "/passport", "/about", "/galleries/wake-up", "/galleries/play-a-game/play-normally", "/galleries/wake-up/badge", "/galleries/fix-a-problem"]) {
       await page.goto(p);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, p).toBeLessThanOrEqual(1);

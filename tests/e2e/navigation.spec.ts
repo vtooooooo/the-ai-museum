@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ask, openExhibit } from "./helpers";
 
 const GALLERY_SLUGS = [
   "wake-up", "work-out", "get-ready", "eat-breakfast", "start-work",
@@ -114,40 +115,41 @@ test.describe("Navigation", () => {
       const res = await page.goto(`/galleries/${slug}`);
       expect(res?.status()).toBe(200);
       await expect(page.getByRole("link", { name: /^Exhibit [1-4]:/ })).toHaveCount(4);
-      await expect(page.getByRole("link", { name: "Start" })).toBeVisible();
+      await expect(page.getByRole("main").getByRole("link", { name: "Start", exact: true })).toBeVisible();
     }
   });
 
   test("an exhibit: one title, one activity, then the takeaway and one Next button", async ({ page }) => {
-    await page.goto("/galleries/wake-up/guess-the-missing-word");
-    await expect(page.locator("#exhibit-title")).toHaveText("Guess the missing word");
-    await expect(page.getByText("I brush my")).toBeVisible();
+    await openExhibit(page, "/galleries/wake-up/good-morning");
+    await expect(page.locator("#exhibit-title")).toHaveText("Good morning");
     await expect(page.locator("[data-learn]")).toHaveCount(0);
     await expect(page.locator("[data-next]")).toHaveCount(0);
-    await page.getByRole("button", { name: "shoes" }).click();
-    await expect(page.getByText(/people usually say “teeth” or “hair”/)).toBeVisible();
-    await expect(page.locator("[data-learn]")).toContainText("next-token prediction");
+    await ask(page, "Plan my morning");
+    await expect(page.locator("[data-block]").first()).toBeVisible();
+    await expect(page.locator("[data-learn]")).toContainText("generative AI");
     await page.locator("[data-next]").click();
-    await expect(page.locator("#exhibit-title")).toHaveText("Sounds sure, but wrong");
+    await expect(page.locator("#exhibit-title")).toHaveText("Make it your day");
     await expect(page.getByText("2 of 4")).toBeVisible();
   });
 
   test("direct exhibit links, gallery link, and browser back/forward", async ({ page }) => {
-    await page.goto("/galleries/wake-up/too-much-to-remember");
-    await expect(page.locator("#exhibit-title")).toHaveText("Too much to remember");
+    await page.goto("/galleries/wake-up/something-isnt-right");
+    await expect(page.locator("#exhibit-title")).toHaveText("Something isn't right");
     await page.getByRole("navigation", { name: "Exhibits in this gallery" }).getByRole("link", { name: /Wake Up/ }).click();
     await expect(page).toHaveURL(/wake-up$/);
     await page.getByRole("link", { name: /^Exhibit 4:/ }).click();
-    await expect(page).toHaveURL(/predict-or-create$/);
+    await expect(page).toHaveURL(/take-control$/);
     await page.goBack();
     await expect(page).toHaveURL(/wake-up$/);
     await page.goBack();
-    await expect(page).toHaveURL(/too-much-to-remember$/);
+    await expect(page).toHaveURL(/something-isnt-right$/);
   });
 
   test("links from the first edition redirect to the same place in the new day", async ({ page }) => {
     await page.goto("/galleries/hall-of-intelligence/prediction-machine");
-    await expect(page).toHaveURL(/\/galleries\/wake-up\/guess-the-missing-word$/);
+    await expect(page).toHaveURL(/\/galleries\/wake-up\/good-morning$/);
+    await page.goto("/galleries/wake-up/sounds-sure-but-wrong"); // the quiz edition
+    await expect(page).toHaveURL(/\/galleries\/wake-up\/make-it-your-day$/);
     await page.goto("/galleries/future-enterprise");
     await expect(page).toHaveURL(/\/galleries\/get-ready-to-sleep$/);
   });
@@ -168,11 +170,11 @@ test.describe("Navigation", () => {
   });
 
   test("returning visitor is offered to continue", async ({ page }) => {
-    await page.goto("/galleries/wake-up/sounds-sure-but-wrong");
+    await page.goto("/galleries/wake-up/make-it-your-day");
     await page.waitForFunction(() => localStorage.getItem("ai-museum:progress") !== null);
     await page.goto("/");
     await expect(page.getByTestId("continue")).toContainText("Continue");
     await page.getByTestId("continue").getByRole("link").click();
-    await expect(page).toHaveURL(/wake-up\/guess-the-missing-word$/);
+    await expect(page).toHaveURL(/wake-up\/good-morning$/);
   });
 });

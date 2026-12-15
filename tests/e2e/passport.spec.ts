@@ -32,7 +32,7 @@ test.describe("Explorer passport", () => {
     await page.locator('[data-stamp="g01"]').getByRole("link").click();
     await expect(page.getByRole("link", { name: "Badge collected" })).toBeVisible();
     await page.getByRole("link", { name: /^Exhibit 2: .+\. Done$/ }).click();
-    await expect(page.locator("[data-activity]")).toBeVisible();
+    await expect(page.locator("[data-learn]")).toBeVisible(); // a finished exhibit keeps its takeaway
     await expect(page.locator('[data-exhibit-step="g01-e2"]')).toHaveAttribute("data-done", "true");
   });
 
@@ -104,9 +104,11 @@ test.describe("Explorer passport", () => {
     });
     await page.goto("/passport");
     await expect(page.getByText("Progress can't be saved in this browser")).toBeVisible();
-    await page.goto("/galleries/wake-up/guess-the-missing-word");
+    await page.goto("/galleries/wake-up/good-morning");
     await expect(page.locator("#exhibit-title")).toBeVisible();
-    await page.getByRole("button", { name: "teeth" }).click();
-    await expect(page.locator("[data-learn]")).toContainText("next-token prediction");
+    await page.locator("[data-ask] input").fill("Plan my morning");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.locator("[data-block]").first()).toBeVisible();
+    await expect(page.locator("[data-learn]")).toContainText("generative AI");
   });
 });

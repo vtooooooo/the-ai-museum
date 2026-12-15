@@ -1,7 +1,5 @@
 /** Short interface words used by shared components. Museum copy lives here, not in components. */
 export const UI = {
-  check: "Check",
-  tryAgain: "Try again",
   nextExhibit: "Next",
   collectBadge: "Collect your badge",
   goDeeper: "Go deeper",
@@ -9,16 +7,6 @@ export const UI = {
   continue: "Continue",
   map: "Map",
   of: "of",
-  moveUp: "Move up",
-  moveDown: "Move down",
-  rightOrder: "The right order",
-  belongsIn: "Belongs in",
-  outcome: {
-    all: "Spot on.",
-    some: "Partly right. The answers are marked above.",
-    none: "Not quite. The answers are marked above.",
-  },
-  aiText: "Illustration — written for this museum, not a live AI.",
   courseDetail: "As taught in the course — product details may change.",
   badge: {
     earned: "Badge collected",

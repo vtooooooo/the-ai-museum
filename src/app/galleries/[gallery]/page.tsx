@@ -38,6 +38,9 @@ export default async function GalleryPage({ params }: { params: Promise<{ galler
           <p className="mt-14 font-mono text-sm tracking-[0.2em] text-accent sm:mt-20">{gallery.time}</p>
           <h1 className="mt-3 font-display text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] tracking-tight text-ivory">{gallery.title}</h1>
           <p className="mt-6 max-w-xl text-xl text-ivory-dim">{gallery.scene}</p>
+          <p className="mt-3 max-w-xl text-lg text-accent" data-goal>
+            {gallery.goal}
+          </p>
           <GalleryStart
             gallery={gallery.id}
             badgeHref={badgePath(gallery)}

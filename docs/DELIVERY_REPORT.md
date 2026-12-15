@@ -117,3 +117,42 @@ interaction, plus home, map, gallery, badge, passport, About and wing pages on d
 Not verified: real usability testing with children or adults (the "can a 10-year-old do this"
 checks are design judgements); Safari, Firefox and real screen readers; Lighthouse was not
 re-run after this redesign.
+
+## Connected experiential redesign (December 2026)
+
+The quiz-style exhibits were replaced by 40 activities that each do something real inside one
+connected day. Nothing above about earlier editions is current where it conflicts with this section.
+
+- **Exhibits:** all 40 approved exhibits are implemented as components in `src/components/exhibits`.
+  There are no answer keys or scores; an exhibit completes when its activity has really been done.
+- **Working parts:** a conversation bar that reads free text with keyword rules and asks when it can't
+  understand. Plus: an editable morning schedule, a workout planner, a wardrobe and SVG mannequin, a
+  kitchen inventory that changes, a cooking timer, a task app with a real refresh bug, permission
+  switches and a regression check, a route map, a seeded maze that measures time and moves, and
+  tomorrow's routine built from your boundaries.
+- **Connections:** each gallery saves its result under `ai-museum:day`. Later galleries read it, with
+  defaults when visited out of order. The finale shows a recap of the visitor's actual day.
+- **Progress:** the progress schema is unchanged (v2). Badges already earned stay earned.
+  Completions from the quiz edition stay recorded against the same exhibit IDs. Old quiz links
+  redirect to the exhibit in the same position.
+
+**Verified here:**
+- **Code checks:** typecheck and lint are clean.
+- **Unit tests:** 75 / 75 passed, covering every simulation, content rules and legacy redirects.
+- **Build:** the production build succeeds (75 pages).
+- **Browser tests:** 98 / 98 passed (Playwright, desktop and Pixel 7). They cover:
+  - every exhibit on a fresh visit;
+  - the whole day through Next buttons, with the carried-forward data checked;
+  - a badge only after all four exhibits;
+  - unsupported text getting a clarifying question;
+  - the task app's bug, fix and check;
+  - boundaries changing tomorrow's routine;
+  - keyboard play;
+  - no horizontal scrolling on any page.
+- **Visual check:** screenshots of every exhibit before and after its activity, and of the finale.
+  Busy exhibits were also checked on a phone.
+
+**Not verified:**
+- No testing with real visitors.
+- No Safari, Firefox or real screen readers.
+- Lighthouse was not re-run.

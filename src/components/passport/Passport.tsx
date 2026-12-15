@@ -1,5 +1,6 @@
 "use client";
 
+import { day } from "@/lib/day/store";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "@/content/catalog";
@@ -18,7 +19,6 @@ import {
 } from "@/lib/souvenir/render";
 import { Button } from "@/components/ui/Button";
 import { Feedback } from "@/components/ui/Feedback";
-import { Icon } from "@/components/ui/Icon";
 import { Motif } from "@/components/museum/Motif";
 import { StampSeal } from "@/components/museum/StampSeal";
 
@@ -279,6 +279,7 @@ function ResetProgress() {
               className="bg-bad"
               onClick={() => {
                 progressActions().reset();
+                day.reset();
                 ref.current?.close();
                 setDone(true);
               }}

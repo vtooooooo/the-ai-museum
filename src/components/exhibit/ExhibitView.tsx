@@ -7,7 +7,7 @@ import type { Exhibit, ExhibitId } from "@/content/types";
 import { UI } from "@/content/ui";
 import { cn } from "@/lib/cn";
 import { progressActions, useHydrated, useProgress } from "@/lib/progress/hooks";
-import { Activity } from "@/components/activity/Activity";
+import { EXHIBITS } from "@/components/exhibits";
 import { ButtonLink } from "@/components/ui/Button";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { Icon } from "@/components/ui/Icon";
@@ -57,7 +57,6 @@ export function ExhibitView({
   const hydrated = useHydrated();
   const reduce = useReducedMotion();
   const [done, setDone] = useState(false);
-  const [round, setRound] = useState(0);
   const learnRef = useRef<HTMLElement>(null);
   const before = hydrated && progress.exhibits[exhibit.id]?.completedAt !== undefined;
 
@@ -66,8 +65,11 @@ export function ExhibitView({
   }, [exhibit.id]);
 
   useEffect(() => {
+    // Scroll when the takeaway first appears in this visit.
     if (done) learnRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, [done, reduce]);
+  const Experience = EXHIBITS[exhibit.id];
+  const showLearn = done || before;
 
   return (
     <article className="mx-auto max-w-5xl px-4 pb-10 pt-6 sm:px-6" aria-labelledby="exhibit-title">
@@ -119,14 +121,12 @@ export function ExhibitView({
           {exhibit.title}
         </h1>
         {exhibit.prompt && <p className="mt-4 max-w-2xl text-lg text-ivory-dim">{exhibit.prompt}</p>}
-        {exhibit.aiText && <SimLabel className="mt-4" />}
+        {exhibit.ai && <SimLabel className="mt-4" />}
       </header>
 
       {/* Experience */}
       <section aria-label="Activity" className="mt-12">
-        <Activity
-          key={round}
-          activity={exhibit.activity}
+        <Experience
           onDone={() => {
             progressActions().completeExhibit(exhibit.id);
             setDone(true);
@@ -135,7 +135,7 @@ export function ExhibitView({
       </section>
 
       {/* Learn + Next */}
-      {done ? (
+      {showLearn && (
         <section ref={learnRef} aria-label="What you learned" className="mt-16 scroll-mt-24 animate-rise border-t hairline pt-10" data-learn>
           <Learn text={exhibit.learn} />
           {exhibit.deeper && (
@@ -152,27 +152,8 @@ export function ExhibitView({
             <ButtonLink href={next.href} variant="primary" size="lg" iconRight="arrow-right" data-next>
               {next.label}
             </ButtonLink>
-            <button
-              type="button"
-              onClick={() => {
-                setDone(false);
-                setRound((r) => r + 1);
-                window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-              }}
-              className="inline-flex min-h-11 items-center gap-2 px-2 text-sm text-ivory-mute hover:text-ivory"
-            >
-              <Icon name="reset" size={15} /> {UI.tryAgain}
-            </button>
           </div>
         </section>
-      ) : (
-        before && (
-          <div className="mt-16">
-            <Link href={next.href} className="inline-flex min-h-11 items-center gap-2 text-sm text-ivory-mute hover:text-ivory">
-              {next.label} <Icon name="arrow-right" size={14} />
-            </Link>
-          </div>
-        )
       )}
     </article>
   );

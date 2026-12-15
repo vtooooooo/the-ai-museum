@@ -9,6 +9,8 @@ import { useHydrated, useProgress } from "@/lib/progress/hooks";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { StampSeal, type StampGallery } from "@/components/museum/StampSeal";
+import { useDay } from "@/lib/day/store";
+import { recap } from "@/lib/day/recap";
 
 export interface Room {
   id: ExhibitId;
@@ -95,7 +97,8 @@ export function BadgeView({
           {finale ? (
             <div className="mt-14">
               <p className="font-display text-3xl text-ivory">{UI.badge.finale}</p>
-              <p className="mt-3 text-ivory-dim">{UI.badge.finaleLine}</p>
+              <DayRecap />
+              <p className="mt-10 text-ivory-dim">{UI.badge.finaleLine}</p>
               <div className="mt-8">
                 <ButtonLink href="/passport" variant="primary" size="lg" icon="passport">
                   {UI.badge.passport}
@@ -129,5 +132,21 @@ export function BadgeView({
         </>
       )}
     </div>
+  );
+}
+
+/** Your actual day, one line per moment you lived through. */
+function DayRecap() {
+  const lines = recap(useDay()).filter((l) => l.real);
+  if (lines.length === 0) return null;
+  return (
+    <ol className="mx-auto mt-8 max-w-xl space-y-2 text-left" data-day-recap>
+      {lines.map((l) => (
+        <li key={l.time} className="grid grid-cols-[5rem_1fr] gap-3 text-sm">
+          <span className="font-mono text-accent">{l.time}</span>
+          <span className="text-ivory-dim">{l.text}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
